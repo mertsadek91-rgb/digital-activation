@@ -4322,8 +4322,7 @@
         "/store/[slug]"
       ],
       "affected_files": [
-        "apps/storefront/messages/ar.json",
-        "apps/storefront/messages/en.json",
+        "apps/storefront/messages/",
         "apps/storefront/src/app/[locale]/store/[slug]/page.tsx",
         "apps/storefront/src/app/catalog.css",
         "apps/storefront/src/app/header.css",
