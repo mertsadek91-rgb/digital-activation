@@ -4290,6 +4290,50 @@
       "updated_at": "2026-10-29",
       "reaudit": null,
       "file": "tasks/review/TASK-0151.md"
+    },
+    {
+      "id": "TASK-0152",
+      "title": "Product page: always-visible phone purchase dock and fuller desktop layout (approved Stitch design)",
+      "type": "feature",
+      "status": "QA",
+      "stage": "IMPLEMENTATION",
+      "priority": "HIGH",
+      "progress": 90,
+      "authority_level": 2,
+      "risk": "LOW",
+      "primary_agent": "frontend-engineer",
+      "responsible_manager": "pm-04",
+      "supporting_agents": [],
+      "required_reviewers": [
+        "responsive-design-specialist"
+      ],
+      "related_change_request": null,
+      "related_issue": null,
+      "related_consensus": null,
+      "related_epic": null,
+      "related_milestone": null,
+      "related_opportunity": null,
+      "dependencies": [],
+      "blocks": [],
+      "affected_modules": [
+        "storefront"
+      ],
+      "affected_pages": [
+        "/store/[slug]"
+      ],
+      "affected_files": [
+        "apps/storefront/messages/ar.json",
+        "apps/storefront/messages/en.json",
+        "apps/storefront/src/app/[locale]/store/[slug]/page.tsx",
+        "apps/storefront/src/app/catalog.css",
+        "apps/storefront/src/app/header.css",
+        "apps/storefront/src/components/buy-box.tsx",
+        "apps/storefront/src/components/product-trust.tsx"
+      ],
+      "created_at": "2026-12-26",
+      "updated_at": "2026-12-26",
+      "reaudit": null,
+      "file": "tasks/qa/TASK-0152.md"
     }
   ]
 }
