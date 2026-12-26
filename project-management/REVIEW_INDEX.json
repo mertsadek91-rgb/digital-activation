@@ -2760,6 +2760,34 @@
       "event": "E20261029080452-5a0465"
     },
     {
+      "review_id": "REV-0240",
+      "reviewer": "responsive-design-specialist",
+      "executor": "subagent:visual-qa",
+      "review_type": "VISUAL",
+      "result": "CONCERN",
+      "independent": true,
+      "findings": "Rendered in headless Chrome on localhost:3020 (fixture API) at 1440/1024/768/390/360, ar and en. TO FIX: (1) MEDIUM: category names break in the middle of a word. en 1024: Subscript-ions, CorelDRA-W, WordPres-s (Subscriptions still at 1100); ar 1024/1060 and ar 360: the Arabic word for Microsoft loses its last letter to a second line. Cause: home.css .category-name overflow-wrap:anywhere in a 70px text column (six columns from 64rem beside a 46px logo; four columns on ar phones). (2) LOW-MEDIUM: focus ring on the selected category chip is #175CD3 inside a #087F70 pill, 1.22:1 against it; the focused tab is always the selected one. Cause: .tab-list button:focus-visible outline-offset -3px. (3) LOW: on phones the blog is shown above the questions with order:-1 but focus goes questions first, then jumps up to the posts (ar 390 and 360). (4) LOW, earlier behaviour: by keyboard on ar 390/360 the last question row takes focus at y 788-844, wholly behind the bottom bar (top 780); header.css sets scroll-margin only for the top. (5) LOW, earlier behaviour: after pause then play, or a tap on a dot, the hero does not rotate again until focus leaves it; on touch it looks as if play does nothing. (6) LOW, earlier size: hero dots on phones are 24x24, under the project 44px rule, over the WCAG 24px minimum. (7) LOW: hero family pills are role tab without arrow keys, one tab stop or tabpanels (role is earlier, now visible as labelled tabs). OK: no page overflow at any width; section order matches the design; RTL mirroring of hero, arrows, rows; rotation, hover/focus/pause; both product tab groups by mouse and real keys, mirrored arrows, wrap, Home, End, one stop, hidden panels display none; swipe rows start and end correctly; sticky header, bottom bar active item, badge; WhatsApp button 16px above the bar; text contrast; headings; no console errors; offers and newest links open filtered or sorted store; no regression seen on store, collections/windows, blog, contact, windows-11-pro at 390 and 1440. Some product and post links return 404 only because the mock serves few detail pages. UNVERIFIED: empty and error states (home null, no offers, no rails, one rail, no best sellers) read in code only, no defect found; real catalogue names and images; real devices, Safari and Firefox; screen readers.",
+      "round": 1,
+      "target": "TASK-0153",
+      "ts": "2026-12-26T08:12:26Z",
+      "actor": "responsive-design-specialist",
+      "event": "E20261226081226-51b36a"
+    },
+    {
+      "review_id": "REV-0241",
+      "reviewer": "responsive-design-specialist",
+      "executor": "subagent:visual-qa",
+      "review_type": "VISUAL",
+      "result": "PASS",
+      "independent": true,
+      "findings": "Re-check of REV-0240 on the fresh build at localhost:3020 (headless Chrome, ar and en). VERIFIED FIXED: (1) no category name breaks at 15 widths from 360 to 1440; 6 columns from 1200, 4 from 1024, 3 on Arabic phones under 375. (2) Selected chip has a white line between the ring and the pill. (3) On phones focus goes posts then questions, as shown; on desktop the questions are still the first column. (4) Hero pills have no tab roles and exactly one aria-current. (5) Keyboard walk of the home page at 390 and 360: 0 focused controls under the header or bottom bar. (6) Play resumes rotation with pointer and focus on the button, by mouse, touch and keyboard; hover and keyboard focus still pause it. (7) Card cart icon 16x16 at 360 and 390, button 146x44, label not clipped, also in the added state. States now rendered at 390 and 1440 in both languages: port 3031 (no offers, one category, no best sellers, no posts) and port 3032 (home call fails) are both clean, with no overflow or empty sections. No regression seen on the home page, on store or on windows-11-pro at 390. NOT BLOCKING, for follow-up: (a) product page at 390, keyboard only: related-product buttons can take focus at y 728-772, wholly behind the sticky buy bar (top 711); the new bottom scroll margin allows for the tab bar only. That page is outside this task and was not made worse. (b) When the home call fails the notice says No published products yet, which is not true of an outage; earlier behaviour. (c) On desktop Tab now visits the blog column before the questions column. (d) Hero dots stay 24x24 on phones, deliberate. UNVERIFIED: real catalogue names and images, real devices, Safari, Firefox, screen readers.",
+      "round": 2,
+      "target": "TASK-0153",
+      "ts": "2026-12-26T08:30:39Z",
+      "actor": "responsive-design-specialist",
+      "event": "E20261226083039-f489a8"
+    },
+    {
       "review_id": "REV-0239",
       "reviewer": "responsive-design-specialist",
       "executor": "subagent:visual-qa",

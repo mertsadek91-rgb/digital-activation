@@ -175,10 +175,11 @@ export function TelegramIcon({ size = 22 }: { size?: number }) {
 /**
  * One mark per product family, on its own ground.
  *
- * The old store used the real vendor logos, which are trademarks and would be
- * eight more image requests. These are plain geometry in each family's
- * recognisable colour — enough for somebody scanning a menu to find Windows
- * without reading, which is the whole job of an icon in a category list.
+ * Plain geometry in each family's recognisable colour — enough for somebody
+ * scanning a menu to find Windows without reading, which is the whole job of
+ * an icon in a category list. The home page's category tiles show the makers'
+ * own logos instead (`category-logos.tsx`, owner request, TASK-0153) and fall
+ * back to these for a category that has none.
  */
 const MARKS: Record<string, { fill: string; path: ReactNode }> = {
   windows: {
@@ -773,6 +774,15 @@ export function FileIcon({ size = 24 }: { size?: number }) {
     <Svg size={size}>
       <path d="M14 2H5v20h14V7Z" />
       <path d="M14 2v5h5M8 12h8M8 16h6" />
+    </Svg>
+  );
+}
+
+export function TagIcon({ size = 24 }: { size?: number }) {
+  return (
+    <Svg size={size}>
+      <path d="M3 4v7.5L12.5 21 21 12.5 11.5 3H4a1 1 0 0 0-1 1Z" />
+      <circle cx="7.75" cy="7.75" r="1.25" />
     </Svg>
   );
 }

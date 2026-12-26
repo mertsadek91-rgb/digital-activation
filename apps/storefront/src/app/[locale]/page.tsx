@@ -1,3 +1,4 @@
+import type { CatalogCard } from '@da/contracts';
 import { ROUTES } from '@da/contracts/constants';
 import type { Metadata } from 'next';
 import { Link } from '../../components/link';
@@ -8,22 +9,22 @@ import { BRAND } from '@da/ui';
 
 import {
   ArrowIcon,
-  CartIcon,
-  CategoryMark,
-  CreditCardIcon,
   DownloadIcon,
   HeadsetIcon,
   KeyIcon,
   PlusIcon,
   ShieldCheckIcon,
+  TagIcon,
 } from '../../components/icons';
 import { ArticleArt } from '../../components/article-art';
+import { CategoryLogos } from '../../components/category-logos';
 import { HeroSlider } from '../../components/hero-slider';
 import { MotionFadeIn } from '../../components/motion-wrapper';
 import { ProductCard } from '../../components/product-card';
+import { Tabs } from '../../components/tabs';
 import { readingLabel } from '../../lib/format';
 import { isArabic } from '../../i18n/locale';
-import { getHome } from '../../lib/api';
+import { getHome, getStore } from '../../lib/api';
 import { FAMILY_ART } from '../../lib/family-art';
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://digital-activation.com';
@@ -31,15 +32,25 @@ const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://digital-activation
 /** The catalog changes rarely; the home page is the most-hit page on the site. */
 export const revalidate = 300;
 
+/** One row of cards. */
+const OFFERS = 4;
+
+/** The categories a phone gets as shortcuts above the hero, when they exist. */
+const QUICK_CATEGORIES = ['windows-11', 'windows', 'office', 'antivirus'];
+
 /**
- * Home page, after the UI Kit (`03_Homepage_Sections`, TASK-0102).
+ * Home page, after the design the owner approved in Stitch (TASK-0153), built
+ * from the UI Kit's parts.
  *
- * The kit's order, with the sections the catalog can actually fill: hero,
- * benefits, categories, best sellers, one row per category, new arrivals,
- * brands, the dark promo panel (which here carries the Golden Warranty — the
- * one promise this shop makes that the kit's sample store did not), how it
- * works, the blog as the kit's "resources" cards, and the FAQ. The newsletter
- * card sits above the footer on every page.
+ * The order is the shopper's: the families on offer, the categories with their
+ * makers' logos, what is discounted now, what sells and what is new, one row
+ * of products per category behind tabs, then the reasons to trust the shop —
+ * the four promises, the brands, the Golden Warranty panel, the three steps —
+ * and the questions beside the blog. The newsletter card sits above the footer
+ * on every page.
+ *
+ * Every section comes from the catalog and is left out when the catalog has
+ * nothing for it. The offers band shows only products with a real discount.
  *
  * Three things are deliberately absent.
  *
@@ -50,8 +61,8 @@ export const revalidate = 300;
  *
  * There is no plan-comparison table: the shop sells licences, not tiers.
  *
- * And there is no carousel. The hero's picture is the four product families
- * the shop is known for, drawn once; the LCP element stays the headline.
+ * And there are no headline numbers under the hero: counts of products and
+ * brands, and "5 minutes", said nothing a buyer could act on.
  */
 export async function generateMetadata({
   params,
@@ -86,7 +97,17 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const tf = await getTranslations('format');
   const tk = await getTranslations('catalog');
 
-  const home = await getHome({ locale, revalidate: 300 });
+  const [home, discounted] = await Promise.all([
+    getHome({ locale, revalidate: 300 }),
+    // `getStore` throws when the API fails; the home page only loses the band.
+    getStore({ locale, revalidate: 300, perPage: OFFERS, filters: { onSale: 'true' } }).catch(
+      () => null,
+    ),
+  ]);
+  const offers = (discounted?.products ?? [])
+    .filter((card) => card.price.discountPercent !== null)
+    .slice(0, OFFERS);
+  const offersHref = `${ROUTES.store}?onSale=1`;
 
   const faq = ([1, 2, 3, 4, 5] as const).map((n) => ({
     q: t(`faq${n}Q`),
@@ -109,6 +130,33 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       image: { src: art.src, width: art.width, height: art.height },
     };
   });
+
+  // Shortcuts for a phone, whose header has no navigation row.
+  const quick = home
+    ? [
+        ...(offers.length > 0
+          ? [{ key: 'offers', label: t('offersShort'), href: href(offersHref), offer: true }]
+          : []),
+        ...home.categories
+          .filter((entry) => QUICK_CATEGORIES.includes(entry.slug))
+          .map((entry) => ({
+            key: entry.slug,
+            label: entry.name,
+            href: href(entry.href),
+            offer: false,
+          })),
+        ...(home.newest.length > 0
+          ? [
+              {
+                key: 'newest',
+                label: t('newestTitle'),
+                href: href(`${ROUTES.store}?sort=newest`),
+                offer: false,
+              },
+            ]
+          : []),
+      ]
+    : [];
 
   // One graph, one script tag. Assembled through buildGraph so a second
   // Product/ItemList/Article entity on the same page throws in development —
@@ -136,6 +184,8 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       : null,
   ]);
 
+  const posts = home?.posts ?? [];
+
   const benefits = [
     { key: 'Genuine', icon: <KeyIcon /> },
     { key: 'Delivery', icon: <DownloadIcon /> },
@@ -143,17 +193,65 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
     { key: 'Support', icon: <HeadsetIcon /> },
   ] as const;
 
-  const steps = [
-    { n: 1, icon: <CartIcon /> },
-    { n: 2, icon: <CreditCardIcon size={24} /> },
-    { n: 3, icon: <DownloadIcon /> },
-  ] as const;
+  const showcase = [
+    { key: 'best', label: t('bestSellersTitle'), cards: home?.bestSellers ?? [] },
+    { key: 'newest', label: t('newestTitle'), cards: home?.newest ?? [] },
+  ]
+    .filter((entry) => entry.cards.length > 0)
+    .map((entry) => ({
+      key: entry.key,
+      label: entry.label,
+      panel: (
+        <>
+          <div className="panel-head">
+            {entry.key === 'best' ? <p>{t('bestSellersBody')}</p> : null}
+            <MoreLink
+              href={href(entry.key === 'best' ? ROUTES.store : `${ROUTES.store}?sort=newest`)}
+              label={t('viewAll')}
+            />
+          </div>
+          <Cards cards={entry.cards} locale={locale} swipe />
+        </>
+      ),
+    }));
+
+  const byCategory = (home?.rails ?? []).map((entry) => ({
+    key: entry.slug,
+    label: entry.name,
+    panel: (
+      <div className="category-panel">
+        <div className="panel-head">
+          {entry.headline ? <p>{entry.headline}</p> : null}
+          <MoreLink
+            href={href(entry.href)}
+            label={`${t('viewAll')} (${String(entry.productCount)})`}
+          />
+        </div>
+        <Cards cards={entry.products} locale={locale} />
+      </div>
+    ),
+  }));
 
   return (
     <main>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: graph }} />
 
       {home?.isPreview ? <p className="preview-bar">{t('previewNotice')}</p> : null}
+
+      {quick.length > 1 ? (
+        <nav className="quick-links" aria-label={t('quickLabel')}>
+          <ul>
+            {quick.map((entry) => (
+              <li key={entry.key}>
+                <Link href={entry.href} className={`chip${entry.offer ? ' chip-offer' : ''}`}>
+                  {entry.offer ? <TagIcon size={18} /> : null}
+                  <span>{entry.label}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      ) : null}
 
       {/* --- hero: a slide per product family, the kit's mint card ----------- */}
       <div className="section hero-section">
@@ -162,25 +260,106 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             {t('heroCtaSecondary')}
           </Link>
         </HeroSlider>
-        {home ? (
-          <dl className="hero-stats">
-            <div>
-              <dt>{home.productCount}</dt>
-              <dd>{t('statProducts')}</dd>
-            </div>
-            <div>
-              <dt>{home.brands.length}</dt>
-              <dd>{t('statBrands')}</dd>
-            </div>
-            <div>
-              <dt>5</dt>
-              <dd>{t('statDelivery')}</dd>
-            </div>
-          </dl>
-        ) : null}
       </div>
 
-      {/* --- benefits: the kit's four-up strip under the hero ----------------- */}
+      {home === null ? (
+        <section className="section">
+          <p className="notice">{t('emptyCatalog')}</p>
+        </section>
+      ) : (
+        <>
+          {/* --- categories, each with the logos of what it sells ------------- */}
+          {home.categories.length > 0 ? (
+            <MotionFadeIn>
+              <section className="section" aria-labelledby="categories-title">
+                <header className="section-head">
+                  <h2 id="categories-title">{t('categoriesTitle')}</h2>
+                  <MoreLink href={href(ROUTES.store)} label={t('viewAll')} />
+                </header>
+                <ul className="category-grid">
+                  {home.categories.map((category) => (
+                    <li key={category.slug}>
+                      <Link href={href(category.href)} className="category">
+                        <CategoryLogos slug={category.slug} />
+                        <span className="category-text">
+                          <span className="category-name">{category.name}</span>
+                          <span className="category-count">
+                            {tk('productCount', { count: category.productCount })}
+                          </span>
+                        </span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            </MotionFadeIn>
+          ) : null}
+
+          {/* --- offers: only products the catalog really discounts ----------- */}
+          {offers.length > 0 ? (
+            <div className="band band-offers">
+              <MotionFadeIn>
+                <section className="section" aria-labelledby="offers-title">
+                  <header className="section-head">
+                    <h2 id="offers-title" className="offers-title">
+                      <TagIcon size={26} />
+                      <span>{t('offersTitle')}</span>
+                    </h2>
+                    <MoreLink href={href(offersHref)} label={t('offersAll')} />
+                  </header>
+                  <Cards cards={offers} locale={locale} swipe />
+                </section>
+              </MotionFadeIn>
+            </div>
+          ) : null}
+
+          {/* --- what sells and what is new, in one place ---------------------- */}
+          {showcase.length > 0 ? (
+            <div className="band band-soft">
+              <MotionFadeIn>
+                <section className="section" aria-labelledby="showcase-title">
+                  {showcase.length > 1 ? (
+                    <>
+                      <h2 id="showcase-title" className="visually-hidden">
+                        {t('showcaseLabel')}
+                      </h2>
+                      <Tabs label={t('showcaseLabel')} look="titles" entries={showcase} />
+                    </>
+                  ) : (
+                    <>
+                      <h2 id="showcase-title" className="tab-title is-active">
+                        {showcase[0]?.label}
+                      </h2>
+                      {showcase[0]?.panel}
+                    </>
+                  )}
+                </section>
+              </MotionFadeIn>
+            </div>
+          ) : null}
+
+          {/* --- one row of products per category, behind the category's name --- */}
+          {byCategory.length > 0 ? (
+            <MotionFadeIn>
+              <section className="section by-category" aria-labelledby="by-category-title">
+                <header className="section-head">
+                  <h2 id="by-category-title">{t('byCategoryTitle')}</h2>
+                </header>
+                {byCategory.length > 1 ? (
+                  <Tabs label={t('byCategoryTitle')} look="chips" entries={byCategory} />
+                ) : (
+                  <>
+                    <h3 className="by-category-only">{byCategory[0]?.label}</h3>
+                    {byCategory[0]?.panel}
+                  </>
+                )}
+              </section>
+            </MotionFadeIn>
+          ) : null}
+        </>
+      )}
+
+      {/* --- the four promises ------------------------------------------------ */}
       <MotionFadeIn>
         <section className="section trust" aria-labelledby="trust-title">
           <h2 id="trust-title" className="visually-hidden">
@@ -194,8 +373,9 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                 </span>
                 <div>
                   <h3>{t(`trust${entry.key}Title`)}</h3>
-                  {/* A label alone is decoration. The sentence under it is the
-                      part a buyer — or an answer engine — can act on. */}
+                  {/* The sentence is the part a buyer can act on. A phone shows
+                      the four titles; the same answers are in the steps and the
+                      questions further down. */}
                   <p>{t(`trust${entry.key}Body`)}</p>
                 </div>
               </li>
@@ -204,98 +384,29 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         </section>
       </MotionFadeIn>
 
-      {home === null ? (
-        <section className="section">
-          <p className="notice">{t('emptyCatalog')}</p>
+      {home && home.brands.length > 0 ? (
+        <section className="section brands" aria-labelledby="brands-title">
+          <header className="section-head">
+            <h2 id="brands-title">{t('brandsTitle')}</h2>
+          </header>
+          <ul className="brand-strip">
+            {home.brands.map((brand) => (
+              <li key={brand.slug}>
+                <Link href={href(brand.href)}>{brand.name}</Link>
+              </li>
+            ))}
+          </ul>
         </section>
-      ) : (
-        <>
-          {/* --- categories: the kit's mint tiles ----------------------------- */}
-          {home.categories.length > 0 ? (
-            <MotionFadeIn>
-              <section className="section" aria-labelledby="categories-title">
-                <header className="section-head">
-                  <h2 id="categories-title">{t('categoriesTitle')}</h2>
-                  <Link className="section-more" href={href(ROUTES.store)}>
-                    <span>{t('viewAll')}</span>
-                    <ArrowIcon size={18} />
-                  </Link>
-                </header>
-                <ul className="category-grid">
-                  {home.categories.map((category) => (
-                    <li key={category.slug}>
-                      <Link href={href(category.href)} className="category">
-                        <CategoryMark slug={category.slug} size={36} />
-                        <span className="category-name">{category.name}</span>
-                        <span className="category-count">
-                          {tk('productCount', { count: category.productCount })}
-                        </span>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            </MotionFadeIn>
-          ) : null}
-
-          {/* --- best sellers, on the page ground like the kit's row --------- */}
-          {home.bestSellers.length > 0 ? (
-            <div className="band band-soft">
-              <Rail
-                title={t('bestSellersTitle')}
-                body={t('bestSellersBody')}
-                cards={home.bestSellers}
-                locale={locale}
-                more={{ href: href(ROUTES.store), label: t('viewAll') }}
-              />
-            </div>
-          ) : null}
-
-          {home.rails.map((entry) => (
-            <Rail
-              key={entry.slug}
-              title={entry.name}
-              body={entry.headline}
-              cards={entry.products}
-              locale={locale}
-              more={{
-                href: href(entry.href),
-                label: `${t('viewAll')} (${String(entry.productCount)})`,
-              }}
-            />
-          ))}
-
-          {home.newest.length > 0 ? (
-            <div className="band band-soft">
-              <Rail title={t('newestTitle')} cards={home.newest} locale={locale} />
-            </div>
-          ) : null}
-
-          {home.brands.length > 0 ? (
-            <section className="section brands" aria-labelledby="brands-title">
-              <header className="section-head">
-                <h2 id="brands-title">{t('brandsTitle')}</h2>
-              </header>
-              <ul className="brand-strip">
-                {home.brands.map((brand) => (
-                  <li key={brand.slug}>
-                    <Link href={href(brand.href)}>
-                      {brand.name}
-                      <span>{tk('productCount', { count: brand.productCount })}</span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ) : null}
-        </>
-      )}
+      ) : null}
 
       {/* --- the dark promo panel: the Golden Warranty ------------------------ */}
       <MotionFadeIn>
         <section className="section" aria-labelledby="promo-title">
           <div className="promo">
             <div className="promo-content">
+              <span className="promo-icon" aria-hidden="true">
+                <ShieldCheckIcon size={26} />
+              </span>
               <p className="eyebrow">{t('promoEyebrow')}</p>
               <h2 id="promo-title">{t('promoTitle')}</h2>
               <p>{t('promoBody')}</p>
@@ -321,16 +432,15 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
               <h2 id="steps-title">{t('stepsTitle')}</h2>
             </header>
             <ol className="steps-grid">
-              {steps.map((step) => (
-                <li key={step.n} className="step">
+              {([1, 2, 3] as const).map((step) => (
+                <li key={step} className="step">
                   <span className="stepnum" dir="ltr">
-                    {`0${String(step.n)}`}
+                    {`0${String(step)}`}
                   </span>
-                  <span className="iconbox" aria-hidden="true">
-                    {step.icon}
-                  </span>
-                  <h3>{t(`step${step.n}Title`)}</h3>
-                  <p>{t(`step${step.n}Body`)}</p>
+                  <div>
+                    <h3>{t(`step${step}Title`)}</h3>
+                    <p>{t(`step${step}Body`)}</p>
+                  </div>
                 </li>
               ))}
             </ol>
@@ -338,107 +448,95 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         </div>
       </MotionFadeIn>
 
-      {/* --- the blog, as the kit's "resources" cards --------------------------
-          Absent on the English home page, because the posts are Arabic and the
-          API does not pretend otherwise. */}
-      {home && home.posts.length > 0 ? (
-        <section className="section posts-rail" aria-labelledby="posts-title">
-          <header className="section-head">
-            <h2 id="posts-title">{t('postsTitle')}</h2>
-            <Link className="section-more" href={href(ROUTES.blog)}>
-              <span>{t('postsAll')}</span>
-              <ArrowIcon size={18} />
-            </Link>
-          </header>
-          <ul className="post-strip">
-            {home.posts.map((post) => (
-              <li key={post.slug} className="article">
-                <Link href={href(ROUTES.post(post.slug))}>
-                  <ArticleArt
-                    hero={post.hero}
-                    iconSize={72}
-                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 380px"
-                  />
-                  <span className="eyebrow">
-                    {post.readingMinutes > 0
-                      ? readingLabel(post.readingMinutes, tf)
-                      : t('postsTitle')}
-                  </span>
-                  <strong>{post.title}</strong>
-                  {post.summary ? <span className="post-strip-sub">{post.summary}</span> : null}
-                  <span className="article-more">
-                    <span>{t('postRead')}</span>
-                    <ArrowIcon size={16} />
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ) : null}
-
-      {/* --- FAQ: the kit's accordion rows ------------------------------------
-          Rendered as text, and the same objects feed the FAQPage node above, so
-          the markup cannot answer a question the page does not show. */}
+      {/* --- the questions, beside the blog ------------------------------------
+          The FAQ is rendered as text, and the same objects feed the FAQPage node
+          above, so the markup cannot answer a question the page does not show.
+          The blog is absent on the English home page, because the posts are
+          Arabic and the API does not pretend otherwise; the questions then take
+          the full width. */}
       <MotionFadeIn>
-        <section className="section faq" aria-labelledby="faq-title">
-          <header className="section-head">
-            <h2 id="faq-title">{t('faqTitle')}</h2>
-          </header>
-          <div className="faq-list">
-            {faq.map((item) => (
-              <details key={item.q} className="faqrow">
-                <summary>
-                  <span>{item.q}</span>
-                  <span className="faq-toggle" aria-hidden="true">
-                    <PlusIcon />
-                  </span>
-                </summary>
-                <p>{item.a}</p>
-              </details>
-            ))}
-          </div>
-        </section>
+        <div className={`section home-end${posts.length > 0 ? ' has-posts' : ''}`}>
+          {/* First in the document because a phone shows it first; a desktop puts
+              it in the second column. */}
+          {posts.length > 0 ? (
+            <section className="home-posts" aria-labelledby="posts-title">
+              <header className="section-head">
+                <h2 id="posts-title">{t('postsTitle')}</h2>
+                <MoreLink href={href(ROUTES.blog)} label={t('postsAll')} />
+              </header>
+              <ul>
+                {posts.map((post) => (
+                  <li key={post.slug}>
+                    <Link href={href(ROUTES.post(post.slug))} className="home-post">
+                      <ArticleArt
+                        hero={post.hero}
+                        iconSize={32}
+                        sizes="(max-width: 767px) 256px, 96px"
+                      />
+                      <span className="home-post-text">
+                        <strong>{post.title}</strong>
+                        <span className="home-post-more">
+                          {post.readingMinutes > 0
+                            ? readingLabel(post.readingMinutes, tf)
+                            : t('postRead')}
+                        </span>
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+
+          <section className="home-faq" aria-labelledby="faq-title">
+            <header className="section-head">
+              <h2 id="faq-title">{t('faqTitle')}</h2>
+            </header>
+            <div className="faq-list">
+              {faq.map((item) => (
+                <details key={item.q} className="faqrow">
+                  <summary>
+                    <span>{item.q}</span>
+                    <span className="faq-toggle" aria-hidden="true">
+                      <PlusIcon />
+                    </span>
+                  </summary>
+                  <p>{item.a}</p>
+                </details>
+              ))}
+            </div>
+          </section>
+        </div>
       </MotionFadeIn>
     </main>
   );
 }
 
-/** A titled row of product cards, with an optional link to the full listing. */
-function Rail({
-  title,
-  body,
+/** "View all", with the forward arrow. */
+function MoreLink({ href, label }: { href: string; label: string }) {
+  return (
+    <Link href={href} className="section-more">
+      <span>{label}</span>
+      <ArrowIcon size={18} />
+    </Link>
+  );
+}
+
+/** A row of product cards; with `swipe`, a phone scrolls it sideways instead of stacking it. */
+function Cards({
   cards,
   locale,
-  more,
+  swipe = false,
 }: {
-  title: string;
-  body?: string | null;
-  cards: Parameters<typeof ProductCard>[0]['card'][];
+  cards: CatalogCard[];
   locale: string;
-  more?: { href: string; label: string };
+  swipe?: boolean;
 }) {
   return (
-    <MotionFadeIn>
-      <section className="section rail">
-        <header className="section-head">
-          <div className="section-head-text">
-            <h2>{title}</h2>
-            {body ? <p>{body}</p> : null}
-          </div>
-          {more ? (
-            <Link href={more.href} className="section-more">
-              <span>{more.label}</span>
-              <ArrowIcon size={18} />
-            </Link>
-          ) : null}
-        </header>
-        <div className="grid">
-          {cards.map((card) => (
-            <ProductCard key={card.slug} card={card} locale={locale} />
-          ))}
-        </div>
-      </section>
-    </MotionFadeIn>
+    <div className={`grid home-row${swipe ? ' grid-swipe' : ''}`}>
+      {cards.map((card) => (
+        <ProductCard key={card.slug} card={card} locale={locale} />
+      ))}
+    </div>
   );
 }

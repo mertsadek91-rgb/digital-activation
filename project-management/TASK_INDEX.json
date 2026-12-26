@@ -4333,6 +4333,53 @@
       "updated_at": "2026-12-26",
       "reaudit": null,
       "file": "tasks/qa/TASK-0152.md"
+    },
+    {
+      "id": "TASK-0153",
+      "title": "Home page redesign after the owner-approved Stitch design: company logos in the category tiles, offers band, best sellers and new arrivals tabs, one tabbed section per category, mobile bottom bar",
+      "type": "feature",
+      "status": "QA",
+      "stage": "QA",
+      "priority": "HIGH",
+      "progress": 0,
+      "authority_level": 2,
+      "risk": "MEDIUM",
+      "primary_agent": "frontend-engineer",
+      "responsible_manager": "pm-04",
+      "supporting_agents": [
+        "responsive-design-specialist"
+      ],
+      "required_reviewers": [
+        "responsive-design-specialist"
+      ],
+      "related_change_request": null,
+      "related_issue": null,
+      "related_consensus": null,
+      "related_epic": null,
+      "related_milestone": null,
+      "related_opportunity": null,
+      "dependencies": [],
+      "blocks": [],
+      "affected_modules": [
+        "apps/storefront"
+      ],
+      "affected_pages": [
+        "/",
+        "/en"
+      ],
+      "affected_files": [
+        "apps/storefront/src/app/[locale]/page.tsx",
+        "apps/storefront/src/app/home.css",
+        "apps/storefront/src/components/tabs.tsx",
+        "apps/storefront/src/components/category-logos.tsx",
+        "apps/storefront/src/components/hero-slider.tsx",
+        "apps/storefront/src/components/icons.tsx",
+        "apps/storefront/public/home/vendor-logos.webp"
+      ],
+      "created_at": "2026-12-26",
+      "updated_at": "2026-12-26",
+      "reaudit": null,
+      "file": "tasks/qa/TASK-0153.md"
     }
   ]
 }
