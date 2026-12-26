@@ -6,6 +6,8 @@ import { useEffect, useState } from 'react';
 
 import { loadOfferedSchemas } from '../lib/lazy-clients';
 
+import { SpecMark, SupportIcon } from './icons';
+
 /**
  * Payment marks and the shop's own promises, under the product gallery.
  *
@@ -237,7 +239,7 @@ export function ProductTrust({ showPerks = true, hasGoldenWarranty }: ProductTru
               6 ساعات". It says how the licence arrives; the grid says when. */}
           <div className="perk-item">
             <span className="perk-icon perk-bolt" aria-hidden="true">
-              ⚡
+              <SpecMark kind="delivery" />
             </span>
             <div className="perk-text">
               <strong>{t('perkEmailTitle')}</strong>
@@ -251,7 +253,7 @@ export function ProductTrust({ showPerks = true, hasGoldenWarranty }: ProductTru
           {hasGoldenWarranty ? (
             <div className="perk-item">
               <span className="perk-icon perk-shield" aria-hidden="true">
-                🛡️
+                <SpecMark kind="warranty" />
               </span>
               <div className="perk-text">
                 <strong>{tc('goldenWarranty')}</strong>
@@ -262,7 +264,7 @@ export function ProductTrust({ showPerks = true, hasGoldenWarranty }: ProductTru
 
           <div className="perk-item">
             <span className="perk-icon perk-support" aria-hidden="true">
-              💬
+              <SupportIcon />
             </span>
             <div className="perk-text">
               <strong>{t('perkSupportTitle')}</strong>

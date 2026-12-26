@@ -802,7 +802,11 @@
   html body .whatsapp-fab {
     inset-block-end: calc(var(--buy-bar-offset) + 16px);
   }
-  html body:has(.buy-bar.is-shown) .whatsapp-fab {
-    inset-block-end: calc(var(--buy-bar-offset) + var(--sticky-buy-height, 64px) + 20px);
+  html body:has(.buy-bar.is-buyable) .whatsapp-fab {
+    inset-block-end: calc(var(--buy-bar-offset) + var(--sticky-buy-height, 64px) + 12px);
+    /* The bar lifts the button to where the name and the licences are read
+       from, so here it stands at the end of the line, not over its start. */
+    right: auto;
+    inset-inline-end: 16px;
   }
 }

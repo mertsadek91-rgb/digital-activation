@@ -3,6 +3,7 @@
 import type { CatalogProduct, CatalogVariant } from '@da/contracts';
 import { LOW_STOCK_THRESHOLD, MAX_LINE_QTY, ROUTES } from '@da/contracts/constants';
 import { useTranslations } from 'next-intl';
+import Image from 'next/image';
 import { useEffect, useRef, useState } from 'react';
 
 import { isArabic } from '../i18n/locale';
@@ -18,7 +19,15 @@ import {
   variantLabel,
 } from '../lib/format';
 
-import { CartIcon, MinusIcon, PlusIcon, SpecMark, type SpecKind } from './icons';
+import {
+  CartIcon,
+  MinusIcon,
+  PlusIcon,
+  ProductGlyph,
+  SpecMark,
+  SupportIcon,
+  type SpecKind,
+} from './icons';
 
 /**
  * Everything on a product page that changes when the shopper chooses.
@@ -119,6 +128,12 @@ export function BuyBox({ product, locale }: { product: CatalogProduct; locale: s
     currency: selected.price.currency,
   });
 
+  // The answer to the last tap says nothing about a new choice.
+  function clearAnswer(): void {
+    setAdded(false);
+    setError(null);
+  }
+
   async function add(): Promise<void> {
     setBusy(true);
     setError(null);
@@ -190,13 +205,16 @@ export function BuyBox({ product, locale }: { product: CatalogProduct; locale: s
     });
   }
 
+  const cartHref = ar ? ROUTES.cart : `/${locale}${ROUTES.cart}`;
+  const image = product.images[0];
+
   const stepper = (
     <div className="stepper" role="group" aria-label={t('quantity')}>
       <button
         type="button"
         onClick={() => {
           setQty(Math.max(1, qty - 1));
-          setAdded(false);
+          clearAnswer();
         }}
         disabled={qty <= 1}
         aria-label={t('decrease')}
@@ -211,7 +229,7 @@ export function BuyBox({ product, locale }: { product: CatalogProduct; locale: s
         type="button"
         onClick={() => {
           setQty(Math.min(Math.max(1, maxQty), qty + 1));
-          setAdded(false);
+          clearAnswer();
         }}
         disabled={qty >= Math.max(1, maxQty)}
         aria-label={t('increase')}
@@ -276,7 +294,7 @@ export function BuyBox({ product, locale }: { product: CatalogProduct; locale: s
                   onChange={() => {
                     setSelectedId(variant.id);
                     setQty(1);
-                    setAdded(false);
+                    clearAnswer();
                   }}
                 />
                 <span className="radio" aria-hidden="true" />
@@ -286,7 +304,17 @@ export function BuyBox({ product, locale }: { product: CatalogProduct; locale: s
                     {formatDelivery(variant.deliverySlaSeconds, tf, variant.fulfillmentMode)}
                   </span>
                 </span>
-                <span className="variant-price">{formatPrice(variant.price)}</span>
+                <span className="variant-price">
+                  {formatPrice(variant.price)}
+                  {variant.price.compareAt ? (
+                    <s>
+                      {formatPrice({
+                        amount: variant.price.compareAt,
+                        currency: variant.price.currency,
+                      })}
+                    </s>
+                  ) : null}
+                </span>
                 {!variant.inStock ? <span className="variant-out">{t('soldOut')}</span> : null}
               </label>
             ))}
@@ -327,7 +355,7 @@ export function BuyBox({ product, locale }: { product: CatalogProduct; locale: s
       </div>
 
       {error ? (
-        <p className="error" role="alert">
+        <p className="error buy-feedback" role="alert">
           {error}
         </p>
       ) : null}
@@ -336,11 +364,10 @@ export function BuyBox({ product, locale }: { product: CatalogProduct; locale: s
           is announced when it appears — a region inserted together with its
           text is often not read at all. The link says where it goes: it
           opens the cart, and it was labelled "Go to checkout". */}
-      <div role="status">
+      <div role="status" className="buy-feedback">
         {added && (
           <div className="added added-in">
-            <span>{t('added')}</span>{' '}
-            <a href={ar ? ROUTES.cart : `/${locale}${ROUTES.cart}`}>{t('viewCart')}</a>
+            <span>{t('added')}</span> <a href={cartHref}>{t('viewCart')}</a>
           </div>
         )}
       </div>
@@ -367,14 +394,64 @@ export function BuyBox({ product, locale }: { product: CatalogProduct; locale: s
           drawer: the two blocks above and here were the only framer-motion
           elements left in the storefront, and the library was 45 KB of
           gzipped script on every product page for a slide and a fade
-          (TASK-0101). `inert` keeps the hidden copy's controls out of the
-          tab order and away from screen readers. */}
+          (TASK-0101). The hidden copy is `visibility: hidden`, which keeps
+          its controls out of the tab order and away from screen readers.
+
+          On a phone it is up from the moment the page opens (owner,
+          2026-12-26; TASK-0152): the picture, the chosen licence, the total
+          and the button, under a line of the shop's promises, above the tab
+          bar. The stylesheet decides that from `is-buyable` alone, so it is
+          in the first paint and needs no measurement here; the page's own
+          button stands down there rather than being the same button twice.
+          The line of promises gives way to the answer to a tap, since the
+          answer in the page may be a screen away. */}
       {(() => {
         const shown = selected.inStock && passed;
         return (
-          <div className={`buy-bar${shown ? ' is-shown' : ''}`} inert={!shown}>
+          <div
+            className={`buy-bar${selected.inStock ? ' is-buyable' : ''}${shown ? ' is-shown' : ''}`}
+          >
+            <div className="buy-bar-strip">
+              <div role="status" className="buy-bar-answer">
+                {error ? <span className="buy-bar-error">{error}</span> : null}
+                {added && !error ? (
+                  <>
+                    <span>{t('added')}</span> <a href={cartHref}>{t('viewCart')}</a>
+                  </>
+                ) : null}
+              </div>
+              {error || added ? null : (
+                <ul className="buy-bar-promises">
+                  {product.hasGoldenWarranty ? (
+                    <li>
+                      <SpecMark kind="warranty" />
+                      <span>{tc('goldenWarranty')}</span>
+                    </li>
+                  ) : null}
+                  <li>
+                    <SpecMark kind="delivery" />
+                    <span>{t('promiseEmail')}</span>
+                  </li>
+                  <li>
+                    <SupportIcon />
+                    <span>{t('promiseSupport')}</span>
+                  </li>
+                </ul>
+              )}
+            </div>
             <div className="buy-bar-inner">
+              <span className="buy-bar-thumb" aria-hidden="true">
+                {image ? (
+                  <Image src={image.url} alt="" width={48} height={48} />
+                ) : (
+                  <ProductGlyph slug={product.slug} />
+                )}
+              </span>
               <span className="buy-bar-name">{product.name}</span>
+              <span className="buy-bar-licence">
+                <span>{variantLabel(selected, tf)}</span>
+                {qty > 1 ? <bdi dir="ltr">× {qty}</bdi> : null}
+              </span>
               <span className="buy-bar-price">{total}</span>
               {stepper}
               <button

@@ -349,20 +349,13 @@ export default async function ProductPage({ params, searchParams }: Props) {
       {/* --- the kit's tabs, over the sections they point at ---------------- */}
       {sections.length > 0 ? (
         <div className="shell product-sections">
-          <nav className="tabs" aria-label={t('sections')}>
-            {sections.map((section) => (
-              <a key={section.id} className="tab" href={`#${section.id}`}>
-                {section.label}
-              </a>
-            ))}
-          </nav>
-
-          {/* What this licence will not do, before the description rather than
-              after it: "not for Windows 10 Home", "region-locked to the GCC" is
+          {/* What this licence will not do, above the tabs and under its own
+              heading: "not for Windows 10 Home", "region-locked to the GCC" is
               what a shopper needs before they decide. A refund costs more than
               a sale not made. */}
           {product.warnings.length > 0 ? (
-            <section className="product-warnings" aria-label={t('beforeYouBuy')}>
+            <section className="product-warnings" aria-labelledby="before-you-buy">
+              <h2 id="before-you-buy">{t('beforeYouBuy')}</h2>
               {product.warnings.map((warning) => (
                 <p
                   key={warning.text}
@@ -374,6 +367,14 @@ export default async function ProductPage({ params, searchParams }: Props) {
               ))}
             </section>
           ) : null}
+
+          <nav className="tabs" aria-label={t('sections')}>
+            {sections.map((section) => (
+              <a key={section.id} className="tab" href={`#${section.id}`}>
+                {section.label}
+              </a>
+            ))}
+          </nav>
 
           {product.body.length > 0 ? (
             <section className="panel prose" id="about">
@@ -411,47 +412,51 @@ export default async function ProductPage({ params, searchParams }: Props) {
             </section>
           ) : null}
 
-          {product.faq ? (
-            <section className="panel" id="faq">
-              <h2>{t('faq')}</h2>
-              <div className="faq-list">
-                {product.faq.map((item, index) => (
-                  <details key={index} className="faqrow">
-                    <summary>
-                      <span>{item.q}</span>
-                      <span className="faq-toggle" aria-hidden="true">
-                        <PlusIcon />
-                      </span>
-                    </summary>
-                    <p>{item.a}</p>
-                  </details>
-                ))}
-              </div>
-            </section>
-          ) : null}
+          {/* Side by side from 64rem: the questions, and a person to ask the one
+              that is not among them. */}
+          <div className={product.faq ? 'product-ask has-faq' : 'product-ask'}>
+            {product.faq ? (
+              <section className="panel" id="faq">
+                <h2>{t('faq')}</h2>
+                <div className="faq-list">
+                  {product.faq.map((item, index) => (
+                    <details key={index} className="faqrow">
+                      <summary>
+                        <span>{item.q}</span>
+                        <span className="faq-toggle" aria-hidden="true">
+                          <PlusIcon />
+                        </span>
+                      </summary>
+                      <p>{item.a}</p>
+                    </details>
+                  ))}
+                </div>
+              </section>
+            ) : null}
 
-          {/* The offer of help at the end of the description: somebody who has
+            {/* The offer of help at the end of the description: somebody who has
               read this far either bought it or has a question the page did not
               answer. A link to WhatsApp and nothing else. */}
-          <aside className="help-cta">
-            <span className="iconbox" aria-hidden="true">
-              <HeadsetIcon />
-            </span>
-            <div>
-              <h3>{t('helpTitle')}</h3>
-              <p>{t('helpBody')}</p>
-            </div>
-            <a
-              className="btn btn-outline"
-              href={whatsappLink(
-                t('whatsappQuestion', { name: product.name, url: pageUrl }),
-                'product_question',
-              )}
-              rel="noopener"
-            >
-              {t('getHelp')}
-            </a>
-          </aside>
+            <aside className="help-cta">
+              <span className="iconbox" aria-hidden="true">
+                <HeadsetIcon />
+              </span>
+              <div>
+                <h3>{t('helpTitle')}</h3>
+                <p>{t('helpBody')}</p>
+              </div>
+              <a
+                className="btn btn-outline"
+                href={whatsappLink(
+                  t('whatsappQuestion', { name: product.name, url: pageUrl }),
+                  'product_question',
+                )}
+                rel="noopener"
+              >
+                {t('getHelp')}
+              </a>
+            </aside>
+          </div>
         </div>
       ) : null}
 
