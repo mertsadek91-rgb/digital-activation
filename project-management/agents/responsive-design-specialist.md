@@ -53,3 +53,4 @@
 ## Pending reviews
 
 - TASK-0151 — Admin Products: unpublish, archive and safe delete from the list and the edit page; storefront cart flags unavailable lines (MANAGER_REVIEW, 90%)
+- TASK-0152 — Product page: always-visible phone purchase dock and fuller desktop layout (approved Stitch design) (QA, 90%)

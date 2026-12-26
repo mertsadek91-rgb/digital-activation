@@ -55,7 +55,7 @@
 
 ## Current tasks
 
-- none
+- TASK-0152 — Product page: always-visible phone purchase dock and fuller desktop layout (approved Stitch design) (QA, 90%)
 
 ## Supporting
 

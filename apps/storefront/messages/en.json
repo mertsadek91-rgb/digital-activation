@@ -176,7 +176,9 @@
     "onlyLeft": "Only {count} left",
     "unavailable": "Not available right now",
     "added": "✓ Added to your cart.",
-    "viewCart": "View cart →"
+    "viewCart": "View cart →",
+    "promiseEmail": "Email delivery",
+    "promiseSupport": "WhatsApp help"
   },
   "productCard": {
     "discountLabel": "{percent}% discount",

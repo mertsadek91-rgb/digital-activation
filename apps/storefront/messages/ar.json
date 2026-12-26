@@ -176,7 +176,9 @@
     "onlyLeft": "بقي {count} فقط",
     "unavailable": "غير متوفر حالياً",
     "added": "✓ أُضيف إلى السلة بنجاح.",
-    "viewCart": "عرض السلة ←"
+    "viewCart": "عرض السلة ←",
+    "promiseEmail": "تسليم بالبريد",
+    "promiseSupport": "دعم عبر واتساب"
   },
   "productCard": {
     "discountLabel": "خصم {percent}%",

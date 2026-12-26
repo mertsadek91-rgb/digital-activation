@@ -848,6 +848,16 @@ a.pagination-step:hover {
 .pay-badge.pay-bank .pay-label {
   font-size: 0.75rem;
 }
+/* On the product page the marks share the card's width evenly. */
+.product-payments-card .payment-badges-row {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+}
+.product-payments-card .pay-badge {
+  min-block-size: 44px;
+  border-radius: var(--radius-sm);
+}
 
 .product-perks-box {
   display: grid;
@@ -870,8 +880,11 @@ a.pagination-step:hover {
   block-size: 36px;
   border-radius: var(--radius-sm);
   background: var(--color-brand-soft);
-  font-size: 1rem;
-  line-height: 1;
+  color: var(--color-brand);
+}
+.perk-icon svg {
+  inline-size: 20px;
+  block-size: 20px;
 }
 .perk-text strong {
   display: block;
@@ -1085,10 +1098,37 @@ a.pagination-step:hover {
   direction: ltr;
   unicode-bidi: isolate;
 }
+.variant-price s {
+  display: block;
+  font-size: var(--text-xs);
+  font-weight: 400;
+  color: var(--color-ink-muted);
+}
 .variant-out {
   grid-column: 2;
   font-size: var(--text-xs);
   color: var(--color-danger);
+}
+/* Two licences to a row where the buy column is wide enough, the price under
+   the label, so a long list does not push the button down. */
+@media (min-width: 70rem) {
+  .variant-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .variant {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-content: start;
+    gap: 6px 12px;
+    padding: 14px 16px;
+  }
+  .variant-price {
+    grid-column: 2;
+    justify-self: start;
+  }
+  .variant-price s {
+    display: inline;
+    margin-inline-start: 6px;
+  }
 }
 
 /*
@@ -1109,7 +1149,8 @@ a.pagination-step:hover {
   gap: 2px;
   padding: 14px 16px;
   padding-inline-end: 44px;
-  background: var(--color-surface);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
 }
 .spec-mark {
@@ -1286,21 +1327,178 @@ a.pagination-step:hover {
 .buy-bar .stepper {
   flex: none;
 }
-/* On a phone the name and the price go: the row has to hold a 132px stepper
-   and a readable button, and the total is on the button's own row above. */
-@media (max-width: 34rem) {
-  .buy-bar-name,
-  .buy-bar-price {
+/* The phone's own parts of the bar. */
+.buy-bar-strip,
+.buy-bar-thumb,
+.buy-bar-licence {
+  display: none;
+}
+/*
+ * On a phone the bar is the buy button (owner, 2026-12-26; TASK-0152): up from
+ * the moment the page opens whenever there is something to sell, above the tab
+ * bar. A line of the shop's promises, then the picture, the chosen licence
+ * over the total, and the button. The stepper stays in the page.
+ *
+ * 47.99rem is where the tab bar appears (header.css), and the two go together.
+ */
+@media (max-width: 47.99rem) {
+  :root:has(.buy-bar.is-buyable) {
+    --sticky-buy-height: 100px;
+    /* A control reached by keyboard stops above the bars, not under them. */
+    scroll-padding-block-end: calc(var(--buy-bar-offset, 0px) + var(--sticky-buy-height));
+  }
+  /* The footer's last line clears both bars. */
+  html body:has(.buy-bar.is-buyable) {
+    padding-block-end: calc(var(--buy-bar-offset, 0px) + var(--sticky-buy-height));
+  }
+  .buy-bar.is-buyable {
+    translate: 0 0;
+    visibility: visible;
+    transition: none;
+  }
+  /* One button and one answer per screen: the bar's. */
+  .buy-actions .btn-buy,
+  .buy-feedback {
     display: none;
   }
+  .buy-actions {
+    justify-content: space-between;
+  }
+  .buy-total {
+    flex-basis: auto;
+  }
+
+  .buy-bar-strip {
+    display: block;
+    min-block-size: 32px;
+    padding: 6px 12px;
+    background: var(--color-brand-soft);
+    color: var(--color-brand-ink);
+    font-size: 0.75rem;
+    line-height: 20px;
+  }
+  .buy-bar-promises {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .buy-bar-promises li {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+  }
+  .buy-bar-promises svg {
+    flex: none;
+    inline-size: 16px;
+    block-size: 16px;
+    color: var(--color-brand);
+  }
+  .buy-bar-answer {
+    font-weight: 700;
+    text-align: center;
+  }
+  .buy-bar-answer a {
+    position: relative;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  /* A 44px target around a line of small text; it reaches into the bar's own
+     padding, not over the button. */
+  .buy-bar-answer a::after {
+    content: '';
+    position: absolute;
+    inset: -16px -10px;
+  }
+  .buy-bar-error {
+    color: var(--color-danger-ink);
+  }
+
   .buy-bar-inner {
-    padding-inline: var(--spacing-1);
-    gap: 12px;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      'thumb licence button'
+      'thumb price button';
+    align-items: center;
+    gap: 0 10px;
+    /* The tab bar under it already clears the home indicator. */
+    padding: 10px 12px;
+  }
+  .buy-bar-name,
+  .buy-bar .stepper {
+    display: none;
+  }
+  .buy-bar-thumb {
+    grid-area: thumb;
+    display: grid;
+    place-items: center;
+    inline-size: 48px;
+    block-size: 48px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+  }
+  .buy-bar-thumb img,
+  .buy-bar-thumb svg {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+  .buy-bar-licence {
+    grid-area: licence;
+    display: flex;
+    gap: 4px;
+    align-self: end;
+    font-size: 0.75rem;
+    line-height: 1.5;
+    color: var(--color-ink-muted);
+    white-space: nowrap;
+  }
+  /* A long licence is cut short; how many of it never is. */
+  .buy-bar-licence span {
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .buy-bar-price {
+    grid-area: price;
+    align-self: start;
+    line-height: 1.4;
   }
   .buy-bar .btn-buy {
-    flex: 1 1 auto;
+    grid-area: button;
+    padding-inline: 14px;
     font-size: var(--text-sm);
-    padding-inline: 12px;
+  }
+}
+/* On the narrowest phones the price needs the width of the button's icon. */
+@media (max-width: 24rem) {
+  .buy-bar-strip {
+    font-size: 0.6875rem;
+  }
+  .buy-bar .btn-buy svg {
+    display: none;
+  }
+}
+@media (max-width: 22rem) {
+  .buy-bar-promises svg {
+    display: none;
+  }
+}
+/* A phone on its side has no height to spare for the promises; an answer to a
+   tap still shows. */
+@media (max-width: 47.99rem) and (max-height: 30rem) {
+  .buy-bar-strip:has(.buy-bar-promises) {
+    min-block-size: 0;
+    padding-block: 0;
+  }
+  .buy-bar-promises {
+    display: none;
   }
 }
 /* The floating WhatsApp button sits above the bar while the bar is up. */
@@ -2005,9 +2203,38 @@ body:has(.buy-bar.is-shown) .whatsapp-fab {
   line-height: 1.65;
 }
 
+/* The steps as cards in a row on a wide screen, the number over the text. */
+@media (min-width: 64rem) {
+  .activation .steps-list {
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 16px;
+  }
+  .activation .steps-list li {
+    flex-direction: column;
+    gap: 6px;
+    padding: 20px;
+    background: var(--color-bg);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+  }
+  .activation .stepnum {
+    font-size: var(--text-2xl);
+    color: var(--color-brand);
+  }
+}
+
 .product-warnings {
-  display: grid;
+  display: flex;
+  flex-wrap: wrap;
   gap: 12px;
+}
+.product-warnings .alert {
+  flex: 1 1 320px;
+}
+.product-warnings h2 {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: var(--text-xl);
 }
 /* The kit's `alert`: a tinted row with an icon, in the semantic colour. */
 .alert {
@@ -2064,6 +2291,31 @@ body:has(.buy-bar.is-shown) .whatsapp-fab {
   margin: 4px 0 0;
   font-size: var(--text-sm);
   color: var(--color-ink-muted);
+}
+
+/* The questions and the offer of help: stacked, then beside each other. */
+.product-ask {
+  display: grid;
+  gap: var(--spacing-3);
+}
+@media (min-width: 64rem) {
+  .product-ask.has-faq {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    align-items: start;
+  }
+  .product-ask.has-faq .help-cta {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+    background: var(--color-brand-soft);
+    border-color: transparent;
+  }
+  .product-ask.has-faq .help-cta > div {
+    flex: none;
+  }
+  .product-ask.has-faq .help-cta .iconbox {
+    background: var(--color-bg);
+  }
 }
 
 /* "You may also like": the kit's grid on the page ground, four to a row. */
