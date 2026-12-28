@@ -739,6 +739,14 @@
   body {
     padding-block-end: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom, 0px));
   }
+  /* Focus is not left under the tab bar (the product page's buy bar is not
+     counted). Pinned controls are left out, as above. */
+  :is(a[href], button, input, select, textarea, summary, [tabindex]):not(
+    :is(.site-header, .bottom-nav, .buy-bar) *,
+    .whatsapp-fab
+  ) {
+    scroll-margin-block-end: calc(var(--buy-bar-offset) + 8px);
+  }
   .bottom-nav {
     position: fixed;
     inset-inline: 0;
@@ -757,7 +765,7 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 4px;
+    gap: 2px;
     min-block-size: 44px;
     padding: 6px 4px;
     font-size: var(--text-xs);
@@ -770,12 +778,20 @@
     text-overflow: ellipsis;
   }
   .bottom-nav a[aria-current='page'] {
-    color: var(--color-brand);
+    color: var(--color-brand-ink);
     font-weight: 700;
   }
+  /* The icon sits in a pill; the current page's is mint. */
   .bottom-nav-icon {
     position: relative;
     display: inline-flex;
+    justify-content: center;
+    padding: 3px 14px;
+    border-radius: var(--radius-pill);
+    transition: background-color 160ms ease;
+  }
+  .bottom-nav a[aria-current='page'] .bottom-nav-icon {
+    background: var(--color-brand-soft);
   }
   .bottom-nav-icon svg {
     inline-size: 22px;
@@ -783,8 +799,8 @@
   }
   .bottom-nav-count {
     position: absolute;
-    inset-block-start: -7px;
-    inset-inline-end: -10px;
+    inset-block-start: -4px;
+    inset-inline-end: 4px;
     display: grid;
     place-items: center;
     min-inline-size: 18px;

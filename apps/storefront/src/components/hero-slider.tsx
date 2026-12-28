@@ -31,8 +31,12 @@ export interface HeroSlide {
  * pause — moving content that cannot be stopped fails WCAG 2.2.2 — and it
  * starts paused for anybody who has asked the system for reduced motion.
  *
- * The parts that do not change with the slide — the warranty link and the
- * three numbers — come in as children, from the page that knows them.
+ * The slides are chosen by the families' names, as pills under the copy; on a
+ * phone the same buttons are dots, and previous/next give way to them
+ * (TASK-0153).
+ *
+ * The part that does not change with the slide, the warranty link, comes in
+ * as children, from the page that knows it.
  */
 export function HeroSlider({ slides, children }: { slides: HeroSlide[]; children?: ReactNode }) {
   const t = useTranslations('hero');
@@ -105,8 +109,8 @@ export function HeroSlider({ slides, children }: { slides: HeroSlide[]; children
                 // The candidate `next/image` serves must not exceed the drawn width, or
                 // Lighthouse's responsive-images budget fails: the art box is
                 // 400px wide on a desktop (every family draws at >= 384px) and
-                // 260px on a phone, so the 384w and 256w candidates are asked for.
-                sizes="(max-width: 767px) 256px, 384px"
+                // 128px beside the headline on a phone.
+                sizes="(max-width: 767px) 128px, 384px"
                 priority={index === 0}
               />
             </div>
@@ -116,47 +120,57 @@ export function HeroSlider({ slides, children }: { slides: HeroSlide[]; children
 
       {count > 1 ? (
         <div className="hero-nav">
-          {/* SVG chevrons, not text glyphs: a text "‹" is bidi-mirrored by the
-              Arabic page and then flipped again by CSS, which pointed both
-              arrows the wrong way. These point by class and direction only. */}
-          <button
-            type="button"
-            className="hero-nav-btn hero-nav-prev"
-            onClick={() => setCurrent((index) => (index - 1 + count) % count)}
-            aria-label={t('previous')}
-          >
-            <ChevronRightIcon />
-          </button>
-          <div className="hero-dots" role="tablist">
+          <div className="hero-dots">
             {slides.map((slide, index) => (
               <button
                 key={slide.key}
                 type="button"
-                role="tab"
                 className={`hero-dot${index === current ? ' is-active' : ''}`}
-                aria-selected={index === current}
+                aria-current={index === current ? 'true' : undefined}
                 aria-label={t('goToProduct', { name: slide.name })}
                 onClick={() => setCurrent(index)}
-              />
+              >
+                <span>{slide.name}</span>
+              </button>
             ))}
           </div>
-          <button
-            type="button"
-            className="hero-nav-btn hero-nav-pause"
-            onClick={() => setStopped(!stopped)}
-            aria-label={stopped ? t('play') : t('pause')}
-            aria-pressed={stopped}
-          >
-            <span aria-hidden="true">{stopped ? '▶' : '❚❚'}</span>
-          </button>
-          <button
-            type="button"
-            className="hero-nav-btn hero-nav-next"
-            onClick={() => setCurrent((index) => (index + 1) % count)}
-            aria-label={t('next')}
-          >
-            <ChevronRightIcon />
-          </button>
+          <div className="hero-controls">
+            {/* SVG chevrons, not text glyphs: a text "‹" is bidi-mirrored by the
+                Arabic page and then flipped again by CSS, which pointed both
+                arrows the wrong way. These point by class and direction only. */}
+            <button
+              type="button"
+              className="hero-nav-btn hero-nav-prev"
+              onClick={() => setCurrent((index) => (index - 1 + count) % count)}
+              aria-label={t('previous')}
+            >
+              <ChevronRightIcon />
+            </button>
+            <button
+              type="button"
+              className="hero-nav-btn hero-nav-pause"
+              onClick={() => {
+                // Play means now, although the pointer and the focus are here.
+                if (stopped) {
+                  setHovered(false);
+                  setFocused(false);
+                }
+                setStopped(!stopped);
+              }}
+              aria-label={stopped ? t('play') : t('pause')}
+              aria-pressed={stopped}
+            >
+              <span aria-hidden="true">{stopped ? '▶' : '❚❚'}</span>
+            </button>
+            <button
+              type="button"
+              className="hero-nav-btn hero-nav-next"
+              onClick={() => setCurrent((index) => (index + 1) % count)}
+              aria-label={t('next')}
+            >
+              <ChevronRightIcon />
+            </button>
+          </div>
         </div>
       ) : null}
     </section>
