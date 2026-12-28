@@ -56,6 +56,7 @@
 ## Current tasks
 
 - TASK-0152 — Product page: always-visible phone purchase dock and fuller desktop layout (approved Stitch design) (QA, 90%)
+- TASK-0153 — Home page redesign after the owner-approved Stitch design: company logos in the category tiles, offers band, best sellers and new arrivals tabs, one tabbed section per category, mobile bottom bar (QA, 0%)
 
 ## Supporting
 

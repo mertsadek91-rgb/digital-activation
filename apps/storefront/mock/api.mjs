@@ -59,6 +59,49 @@ const CATEGORIES = [
     headline: text('اشتراكات سنوية', 'Annual subscriptions'),
     productCount: 4,
   },
+  {
+    slug: 'graphic-programs',
+    name: text('برامج التصميم', 'Design software'),
+    headline: text('الرسم والنمذجة', 'Drawing and modelling'),
+    productCount: 21,
+  },
+  {
+    slug: 'windows-server',
+    name: text('ويندوز سيرفر', 'Windows Server'),
+    headline: text('أنظمة الخوادم', 'Server systems'),
+    productCount: 17,
+  },
+  {
+    slug: 'seo-tools',
+    name: text('أدوات سيو', 'SEO tools'),
+    headline: text('أدوات متنوعة', 'Assorted tools'),
+    productCount: 14,
+  },
+  {
+    slug: 'coreldraw',
+    name: text('كوريل درو', 'CorelDRAW'),
+    headline: text('الرسم المتجهي', 'Vector drawing'),
+    productCount: 5,
+  },
+  {
+    slug: 'visual-studio',
+    name: text('فيجوال ستوديو', 'Visual Studio'),
+    headline: text('أدوات المطورين', 'Developer tools'),
+    productCount: 3,
+  },
+  {
+    slug: 'microsoft',
+    name: text('مايكروسوفت', 'Microsoft'),
+    headline: text('منتجات مايكروسوفت', 'Microsoft products'),
+    productCount: 2,
+  },
+  {
+    // No maker's logo is mapped to this one: the drawn mark is the fallback.
+    slug: 'wordpress',
+    name: text('ووردبريس', 'WordPress'),
+    headline: text('قوالب وإضافات', 'Themes and plugins'),
+    productCount: 1,
+  },
 ];
 
 const PRODUCTS = [
@@ -223,12 +266,10 @@ function home(locale, currency) {
     locale,
     currency,
     categories: CATEGORIES.map((c) => link(c, locale)),
-    rails: [
-      {
-        ...link(CATEGORIES[0], locale),
-        products: cards.filter((c) => c.brand === 'Microsoft').slice(0, 4),
-      },
-    ],
+    rails: CATEGORIES.filter((c) => c.productCount >= 3).map((c, index) => ({
+      ...link(c, locale),
+      products: [0, 1, 2, 3].map((offset) => cards[(index + offset) % cards.length]),
+    })),
     bestSellers: [...cards].sort((a, b) => b.salesCount - a.salesCount).slice(0, 4),
     newest: cards.slice(2, 6),
     brands,
@@ -1388,7 +1429,15 @@ const server = createServer(async (req, res) => {
     case '/v1/catalog/store': {
       const page = Number(url.searchParams.get('page') ?? 1);
       return send(200, {
-        ...listing(PRODUCTS, locale, currency, page, 24),
+        ...listing(
+          url.searchParams.get('onSale') === 'true'
+            ? PRODUCTS.filter((p) => p.compareAt)
+            : PRODUCTS,
+          locale,
+          currency,
+          page,
+          24,
+        ),
         collections: CATEGORIES.map((c) => ({
           slug: c.slug,
           name: c.name[locale],
