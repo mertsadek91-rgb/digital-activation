@@ -7,12 +7,16 @@ import { CloseIcon, FilterIcon } from './icons';
 const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
+/** Where `listing.css` turns the sheet into the column beside the grid. */
+const COLUMN = '(min-width: 68rem)';
+
 /**
- * The filter panel, as the kit draws it: a button in the listing bar that
- * opens a sheet (`02_Components/*\/filter-sheet`) on every width — a panel
- * from the inline end on a wide screen, the full height on a phone. There is
- * no sidebar; nothing moves until "Show results", so the grid does not
- * reshuffle behind a sheet the shopper is still ticking.
+ * The filter panel. On a wide screen it is a column beside the grid, always
+ * open (TASK-0154, after the Stitch listing design): `listing.css` draws it
+ * in place and hides the button and the close control. Below that it is the
+ * kit's sheet (`02_Components/*\/filter-sheet`), opened by the button. Either
+ * way nothing moves until "Show results", so the grid does not reshuffle
+ * while the shopper is still ticking.
  *
  * The form inside is server-rendered and works on its own — a GET form whose
  * every state is a URL — so this component only adds behaviour, never
@@ -42,18 +46,32 @@ export function FilterDrawer({
 
   const close = useCallback(() => {
     setOpen(false);
-    // Drop a `#filters` a no-JS click or a shared link left behind, or the
-    // `:target` rule would keep the panel open after this closes it.
-    if (window.location.hash === `#${id}`) {
-      history.replaceState(null, '', window.location.pathname + window.location.search);
-    }
     toggle.current?.focus();
+  }, []);
+
+  // `:target` shows the panel only until this runs (`is-live` ends it), so the
+  // address never decides whether an open sheet can be closed. Arriving on
+  // `…#filters` — the no-JS link, or a shared one — opens the real dialog.
+  const [live, setLive] = useState(false);
+  useEffect(() => {
+    setLive(true);
+    if (window.location.hash === `#${id}` && !window.matchMedia(COLUMN).matches) setOpen(true);
   }, [id]);
 
-  // Arriving on `…#filters` (the no-JS link, shared) opens the drawer properly.
+  // A sheet left open while the window grows becomes the column: drop the
+  // dialog role, the focus trap and the scroll lock with it. Focus stays in the
+  // panel, on a control the column still shows.
   useEffect(() => {
-    if (window.location.hash === `#${id}`) setOpen(true);
-  }, [id]);
+    if (!open) return;
+    const wide = window.matchMedia(COLUMN);
+    const onChange = (): void => {
+      if (!wide.matches) return;
+      setOpen(false);
+      panel.current?.focus({ preventScroll: true });
+    };
+    wide.addEventListener('change', onChange);
+    return () => wide.removeEventListener('change', onChange);
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
@@ -113,10 +131,14 @@ export function FilterDrawer({
       <div
         ref={panel}
         id={id}
-        className={`filter-panel${open ? ' is-open' : ''}`}
+        className={`filter-panel${live ? ' is-live' : ''}${open ? ' is-open' : ''}`}
         {...(open ? { role: 'dialog', 'aria-modal': true, 'aria-labelledby': titleId } : {})}
+        tabIndex={-1}
         onSubmit={() => {
-          if (open) setOpen(false);
+          // The form is rebuilt for the new URL, so focus waits outside it: on
+          // the control that opened the sheet, or on the column itself.
+          if (open) close();
+          else panel.current?.focus({ preventScroll: true });
         }}
       >
         <div className="filter-panel-head">

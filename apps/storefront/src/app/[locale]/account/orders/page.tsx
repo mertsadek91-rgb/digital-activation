@@ -107,6 +107,9 @@ export default function OrdersPage() {
                 <th scope="col" className="is-money">
                   {t('colTotal')}
                 </th>
+                <th scope="col">
+                  <span className="visually-hidden">{t('orderDetails')}</span>
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -149,13 +152,22 @@ function OrderRow({ order, prefix }: { order: AccountOrder; prefix: string }) {
         {rest > 0 ? <span className="meta"> {t('moreLines', { count: rest })}</span> : null}
       </td>
       <td data-label={t('colStatus')}>
-        <span className={`pill ${paid ? 'pill-published' : 'pill-draft'}`}>
+        <span className={`pill ${paid ? 'pill-published' : 'pill-waiting'}`}>
           {paid ? <CheckIcon size={14} /> : null}
           {formatOrderStatus(order.status, tf)}
         </span>
       </td>
       <td data-label={t('colTotal')} className="is-money">
         {formatPrice({ amount: order.total, currency: order.currency })}
+      </td>
+      <td className="order-open">
+        <Link
+          href={`${prefix}${ROUTES.order(order.number)}`}
+          className="btn btn-text"
+          aria-label={`${t('orderDetails')} ${order.number}`}
+        >
+          {t('orderDetails')}
+        </Link>
       </td>
     </tr>
   );

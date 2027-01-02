@@ -202,7 +202,7 @@ export default function ProductEditPage() {
     return (
       <Nav me={me} current="products">
         <Link href="/products" className="back-link">
-          ← {t('backToList')}
+          {t('backToList')}
         </Link>
         <p className="error">{t('notFound')}</p>
       </Nav>
@@ -213,7 +213,7 @@ export default function ProductEditPage() {
     <Nav me={me} current="products">
       <header className="edit-head">
         <Link href="/products" className="back-link">
-          ← {t('backToList')}
+          {t('backToList')}
         </Link>
 
         <div className="edit-title">

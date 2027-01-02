@@ -1,6 +1,7 @@
 'use client';
 
 import { ROUTES } from '@da/contracts/constants';
+import { GiftIcon, WarningIcon } from './icons';
 import { Link } from './link';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
@@ -44,34 +45,42 @@ export function ReferralLanding({ code, locale }: { code: string; locale: string
   }, [code]);
 
   return (
-    <main className="shell referral-landing">
-      {state === 'working' ? <p className="notice">{t('working')}</p> : null}
-      {state === 'ok' ? (
-        <>
-          <h1>{t('landingTitle')}</h1>
-          <p className="lede">
-            {offer ? t('landingOffer', { percent: offer.percent }) : t('landingGeneric')}
-            {offer?.licence ? (
-              <small className="growth-licence">
-                {' '}
-                {t('licence')} <span dir="ltr">{offer.licence}</span>
-              </small>
-            ) : null}
-          </p>
-          <p>{t('landingHow')}</p>
-        </>
-      ) : null}
-      {state === 'invalid' ? (
-        <>
-          <h1>{t('invalidTitle')}</h1>
-          <p className="lede">{t('invalidBody')}</p>
-        </>
-      ) : null}
-      {state !== 'working' ? (
-        <Link className="btn btn-primary" href={`${prefix}${ROUTES.store}`}>
-          {t('browse')}
-        </Link>
-      ) : null}
+    <main className="shell notice-page">
+      <div
+        className={`status-hero${state === 'invalid' ? ' is-failed' : ''}`}
+        aria-busy={state === 'working' ? true : undefined}
+      >
+        <span className="iconbox status-icon" aria-hidden="true">
+          {state === 'invalid' ? <WarningIcon size={32} /> : <GiftIcon />}
+        </span>
+        {state === 'working' ? <p role="status">{t('working')}</p> : null}
+        {state === 'ok' ? (
+          <>
+            <h1>{t('landingTitle')}</h1>
+            <p className="lede">
+              {offer ? t('landingOffer', { percent: offer.percent }) : t('landingGeneric')}
+              {offer?.licence ? (
+                <small className="growth-licence">
+                  {' '}
+                  {t('licence')} <span dir="ltr">{offer.licence}</span>
+                </small>
+              ) : null}
+            </p>
+            <p>{t('landingHow')}</p>
+          </>
+        ) : null}
+        {state === 'invalid' ? (
+          <>
+            <h1>{t('invalidTitle')}</h1>
+            <p className="lede">{t('invalidBody')}</p>
+          </>
+        ) : null}
+        {state !== 'working' ? (
+          <Link className="btn btn-primary" href={`${prefix}${ROUTES.store}`}>
+            {t('browse')}
+          </Link>
+        ) : null}
+      </div>
     </main>
   );
 }

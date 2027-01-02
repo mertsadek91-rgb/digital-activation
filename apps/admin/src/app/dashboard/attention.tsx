@@ -8,9 +8,9 @@ import { useT } from '../../i18n/provider';
  * What is waiting on a person, loudest first.
  *
  * Rows the API sent as zero are already gone, so anything here is real. The
- * severity is carried by a spine on the leading edge as well as by the order —
- * a list where everything looks alike is a list whose first row is the only
- * one anybody reads.
+ * severity is carried by the count's fill as well as by the order — a list
+ * where everything looks alike is a list whose first row is the only one
+ * anybody reads.
  *
  * Classes of its own rather than the launch checklist's, which they started
  * out borrowing. That list is styled as a grid of cards, each with its title

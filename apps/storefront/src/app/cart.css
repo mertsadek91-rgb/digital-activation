@@ -59,6 +59,8 @@
    changes into another. */
 main.cart-page {
   min-block-size: 100dvh;
+  /* The page is a screen tall; its rows are not. */
+  align-content: start;
 }
 /* A button that reads as a link, for the one-word actions inside a sentence:
    "remove" beside a coupon, "another method" under a card form. */
@@ -176,9 +178,9 @@ main.cart-page {
 /* The lock and its line under a pay button: centred, quiet. */
 .secure-note {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 4px;
+  justify-content: center;
+  gap: 8px;
   margin: var(--spacing-1) 0 0;
   font-size: var(--text-sm);
   color: var(--color-ink-muted);
@@ -223,7 +225,28 @@ main.cart-page {
   .cart-layout,
   .checkout-layout,
   .order-layout {
-    grid-template-columns: minmax(0, 1fr) minmax(300px, 420px);
+    grid-template-columns: minmax(0, 1fr) minmax(300px, 360px);
+  }
+  /* The suggestions follow the summary on a phone and sit under the lines
+     here, with the summary in view beside both. */
+  .cart-layout {
+    grid-template-rows: auto 1fr;
+  }
+  .cart-layout > .cart-summary {
+    grid-row: 1 / span 2;
+    grid-column: 2;
+  }
+}
+.cart-layout > .offer-strip {
+  margin-block-start: 0;
+}
+.cart-layout > .offer-strip h2 {
+  margin: 0 0 var(--spacing-1);
+}
+@media (min-width: 48rem) {
+  .cart-layout .offer-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
   }
 }
 .cart-main,
@@ -241,9 +264,14 @@ main.cart-page {
   margin: 0;
   padding: 0;
 }
+/* One card, a hairline between the lines. */
 .cart-lines {
-  display: grid;
-  gap: 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+}
+.cart-line + .cart-line {
+  border-block-start: 1px solid var(--color-border);
 }
 
 /* The kit's `cart-item`: the mark, the words, the controls at the end. */
@@ -253,9 +281,6 @@ main.cart-page {
   gap: var(--spacing-1);
   align-items: start;
   padding: 20px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-bg);
 }
 .cart-line[aria-busy='true'] {
   opacity: 0.7;
@@ -386,20 +411,26 @@ a.cart-line-name:hover {
  * the order page, which shares the classes, keeps the layout above.
  */
 .cart-page .cart-line {
-  grid-template-columns: 48px minmax(0, 1fr) auto;
-  grid-template-areas:
-    'media body controls'
-    'media price controls';
-  row-gap: 4px;
+  grid-template-columns: 72px minmax(0, 1fr) auto minmax(5.5rem, auto);
+  grid-template-areas: 'media body controls price';
+  align-items: center;
 }
 .cart-page .cart-line-media {
   grid-area: media;
+}
+.cart-page .cart-line-media,
+.cart-page .cart-line-media .iconbox {
+  inline-size: 72px;
+  block-size: 72px;
 }
 .cart-page .cart-line-body {
   grid-area: body;
 }
 .cart-page .cart-line-price {
   grid-area: price;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
   margin: 0;
 }
 .cart-page .cart-line-controls {
@@ -409,17 +440,18 @@ a.cart-line-name:hover {
 }
 @media (max-width: 34rem) {
   .cart-page .cart-line {
-    grid-template-columns: 40px minmax(0, 1fr) auto;
+    grid-template-columns: 56px minmax(0, 1fr) auto;
     grid-template-areas:
       'media body body'
       'price price controls';
+    align-items: start;
     gap: 8px 12px;
-    padding: 12px 14px;
+    padding: 14px;
   }
   .cart-page .cart-line-media,
   .cart-page .cart-line-media .iconbox {
-    inline-size: 40px;
-    block-size: 40px;
+    inline-size: 56px;
+    block-size: 56px;
   }
   /* One line of the licence description; the full text is on the product. */
   .cart-page .cart-line-spec {
@@ -533,10 +565,14 @@ a.cart-line-name:hover {
   }
 }
 
-/* The kit's `coupon`: a label, the field, the outline button, full width. */
+/* The label over one row: the field and its button. */
 .coupon {
   display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   gap: 8px;
+}
+.coupon > :is(label, .alert) {
+  grid-column: 1 / -1;
 }
 .coupon label {
   font-size: var(--text-sm);
@@ -650,10 +686,31 @@ a.cart-line-name:hover {
 
 /* --- checkout ------------------------------------------------------------- */
 
-/* Details → Payment, so the change of screen reads as progress. */
+/* The title at the start of the band, the steps at its end; one over the
+   other on a phone. */
+.band-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px var(--spacing-2);
+}
+.cart-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+}
+.cart-head-count {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-ink-muted);
+}
+
 .checkout-steps {
   display: flex;
-  gap: var(--spacing-2);
+  flex-wrap: wrap;
+  gap: 4px 12px;
   list-style: none;
   margin: 0;
   padding: 0;
@@ -666,8 +723,27 @@ a.cart-line-name:hover {
   align-items: center;
   gap: 8px;
 }
-.checkout-steps span {
+/* The line between two steps. */
+.checkout-steps li + li::before {
+  content: '';
+  inline-size: 20px;
+  block-size: 1px;
+  background: var(--color-border-strong);
+}
+.checkout-steps a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-block-size: 44px;
+  color: inherit;
+  text-decoration: none;
+}
+.checkout-steps a:hover {
+  text-decoration: underline;
+}
+.checkout-step-mark {
   display: inline-grid;
+  flex: none;
   place-items: center;
   inline-size: 28px;
   block-size: 28px;
@@ -679,10 +755,132 @@ a.cart-line-name:hover {
 .checkout-steps li[aria-current='step'] {
   color: var(--color-brand-ink);
 }
-.checkout-steps li[aria-current='step'] span {
+.checkout-steps .is-done {
+  color: var(--color-brand-ink);
+}
+.checkout-steps .is-done .checkout-step-mark,
+.checkout-done .checkout-step-mark {
+  background: var(--color-brand-soft);
+  border-color: var(--color-brand-soft);
+  color: var(--color-brand-ink);
+}
+.checkout-steps li[aria-current='step'] .checkout-step-mark {
   background: var(--color-brand);
   border-color: var(--color-brand);
   color: var(--color-ink-inverse);
+}
+
+/* Three steps on one line, in both languages, down to 360px. */
+@media (max-width: 47.99rem) {
+  .checkout-steps {
+    flex-wrap: nowrap;
+    gap: 4px;
+    font-size: var(--text-xs);
+  }
+  .checkout-steps li,
+  .checkout-steps a {
+    gap: 4px;
+    white-space: nowrap;
+  }
+  .checkout-steps li + li::before {
+    inline-size: 8px;
+  }
+}
+
+/* The summary on a phone: one row with the total, opening in place. */
+.checkout-peek {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+}
+.checkout-peek > summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-block-size: 52px;
+  padding: 8px 16px;
+  font-weight: 700;
+  color: var(--color-ink);
+  list-style: none;
+  cursor: pointer;
+}
+.checkout-peek > summary::-webkit-details-marker {
+  display: none;
+}
+.checkout-peek > summary > span {
+  flex: 1 1 auto;
+}
+.checkout-peek > summary strong {
+  font-family: var(--font-latin);
+  font-size: var(--text-lg);
+  color: var(--color-brand);
+  font-variant-numeric: tabular-nums;
+}
+.checkout-peek-count {
+  font-size: var(--text-sm);
+  font-weight: 400;
+  color: var(--color-ink-muted);
+}
+.checkout-peek[open] > summary svg {
+  transform: rotate(180deg);
+}
+.checkout-peek > :not(summary) {
+  margin-inline: 16px;
+}
+.checkout-peek > .btn {
+  inline-size: calc(100% - 32px);
+}
+.checkout-peek > .secure-note {
+  margin-block: 8px 16px;
+}
+@media (max-width: 63.99rem) {
+  .checkout-layout > .cart-summary {
+    display: none;
+  }
+}
+@media (min-width: 64rem) {
+  .checkout-peek {
+    display: none;
+  }
+}
+
+/* Step one once it is done: the address and the way back to it. */
+.checkout-done {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding-block: 12px;
+}
+.checkout-done > div {
+  flex: 1 1 10rem;
+  min-inline-size: 0;
+}
+.checkout-done h2 {
+  margin: 0;
+  font-size: var(--text-base);
+}
+.checkout-done p {
+  margin: 0;
+  font-family: var(--font-latin);
+  font-size: var(--text-sm);
+  text-align: start;
+  overflow-wrap: anywhere;
+  color: var(--color-ink-muted);
+}
+[dir='rtl'] .checkout-done p {
+  text-align: end;
+}
+
+/* Two short fields side by side where there is room. */
+.field-row {
+  display: grid;
+  gap: var(--spacing-1);
+}
+@media (min-width: 48rem) {
+  .field-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .checkout-form label {
@@ -761,7 +959,7 @@ a.cart-line-name:hover {
   flex-direction: row;
   align-items: center;
   gap: 12px;
-  min-block-size: 56px;
+  min-block-size: 64px;
   padding: 12px 16px;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
@@ -831,7 +1029,12 @@ a.cart-line-name:hover {
 
 .checkout-return {
   display: grid;
-  gap: var(--spacing-2);
+  justify-items: center;
+  gap: var(--spacing-1);
+}
+.checkout-return > * {
+  inline-size: 100%;
+  max-inline-size: 640px;
 }
 /* The kit's success / payment-failed page: a round mark, the outcome, one
    line, the way on — centred. */
@@ -840,12 +1043,19 @@ a.cart-line-name:hover {
   flex-direction: column;
   align-items: center;
   gap: 12px;
-  padding: var(--spacing-3) var(--spacing-1);
+  padding: var(--spacing-3) var(--spacing-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
   text-align: center;
+}
+.status-hero.is-failed .status-icon {
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
 }
 .status-hero h2 {
   margin: 4px 0 0;
-  font-size: var(--text-3xl);
+  font-size: var(--text-2xl);
 }
 .status-hero p {
   margin: 0;
@@ -1034,8 +1244,10 @@ a.cart-line-name:hover {
 }
 .order-head h1 {
   font-family: var(--font-latin);
-  /* The number is long and Latin: smaller on a phone so it stays on one line. */
-  font-size: clamp(1.5rem, 6.5vw, var(--text-4xl));
+}
+/* The order's lines are read, not edited: the price ends the row. */
+.order-page .cart-line {
+  align-items: center;
 }
 .order-lines .cart-line-spec {
   font-family: var(--font-latin);

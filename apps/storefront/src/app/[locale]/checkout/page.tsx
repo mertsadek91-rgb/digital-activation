@@ -19,10 +19,13 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { ClientBreadcrumbs } from '../../../components/breadcrumbs-client';
 import { CardPayment } from '../../../components/card-payment';
+import { CheckoutSteps } from '../../../components/checkout-steps';
 import { CountrySelect } from '../../../components/country-select';
 import {
   ArrowIcon,
   CartIcon,
+  CheckIcon,
+  ChevronIcon,
   EnvelopeIcon,
   LockIcon,
   WarningIcon,
@@ -34,9 +37,9 @@ import { cartApi, CartError } from '../../../lib/cart-client';
 import { formatPrice } from '../../../lib/format';
 
 /**
- * Checkout, after the kit's checkout page (TASK-0105): the page band, the
- * customer details and the payment method as two cards, the order summary
- * as a card at the side with the lock note under it.
+ * Checkout, after the Stitch checkout design (TASK-0155): the three steps in
+ * the page band, the customer details and the payment method as two cards, and
+ * the order summary as a card at the side, or one line that opens on a phone.
  *
  * Two steps, in this order for a reason. The email is taken before payment,
  * because a cart abandoned at the payment step is the most valuable one there
@@ -361,9 +364,17 @@ export default function CheckoutPage() {
             { name: t('title'), href: `${prefix}${ROUTES.checkout}` },
           ]}
         />
-        <header className="page-head">
-          <h1>{title}</h1>
-        </header>
+        <div className="band-row">
+          <header className="page-head">
+            <h1>{title}</h1>
+          </header>
+          {cart && cart.lines.length > 0 ? (
+            <CheckoutSteps
+              current={stage.kind === 'details' ? 'details' : 'payment'}
+              prefix={prefix}
+            />
+          ) : null}
+        </div>
       </div>
     </div>
   );
@@ -419,21 +430,79 @@ export default function CheckoutPage() {
     );
   }
 
+  const summary = cart ? (
+    <>
+      <ul className="summary-lines">
+        {cart.lines.map((line) => (
+          <li key={line.id}>
+            <span>
+              {line.productName} × {line.qty}
+            </span>
+            <span>{formatPrice(line.lineTotal)}</span>
+          </li>
+        ))}
+      </ul>
+      <dl className="totals">
+        <div>
+          <dt>{tc('subtotal')}</dt>
+          <dd>{formatPrice(cart.subtotal)}</dd>
+        </div>
+        {/* The one discount the total carries: the coupon, or the
+          volume / pair discount that beat it. */}
+        {cart.automaticDiscount ? (
+          <div className="totals-discount">
+            <dt>
+              {cart.automaticDiscount.kind === 'volume'
+                ? tOffers('volumeApplied', { percent: cart.automaticDiscount.percent })
+                : tOffers('pairApplied')}
+              <DiscountLicence number={cart.automaticDiscount.licenceNumber} />
+            </dt>
+            <dd>−{formatPrice(cart.discount)}</dd>
+          </div>
+        ) : cart.coupon ? (
+          <div className="totals-discount">
+            <dt>{cart.coupon.name}</dt>
+            <dd>−{formatPrice(cart.discount)}</dd>
+          </div>
+        ) : null}
+        <div className="totals-total">
+          <dt>{tc('total')}</dt>
+          <dd>{formatPrice(cart.total)}</dd>
+        </div>
+      </dl>
+      <Link href={`${prefix}${ROUTES.cart}`} className="btn btn-text summary-edit">
+        {t('editCart')}
+      </Link>
+
+      <p className="secure-note">
+        <LockIcon size={20} />
+        <span>{tCart('reviewNote')}</span>
+      </p>
+    </>
+  ) : null;
+
   return (
     <>
       {band(t('title'))}
       <main className="shell checkout-page">
-        {/* Two steps, said out loud. A form that turns into payment buttons with
-          no signal between them reads as "did that work?" — the moment a
-          shopper reloads and loses the page. */}
-        <ol className="checkout-steps" aria-label={t('steps')}>
-          <li aria-current={stage.kind === 'details' ? 'step' : undefined}>
-            <span>1</span> {t('stepDetails')}
-          </li>
-          <li aria-current={stage.kind !== 'details' ? 'step' : undefined}>
-            <span>2</span> {t('stepPayment')}
-          </li>
-        </ol>
+        {/* On a phone the summary folds into one line over the form: what is
+            being bought and the total stay on screen without pushing the
+            fields down. Wide screens show the card beside the form instead. */}
+        {cart ? (
+          <details className="checkout-peek">
+            <summary>
+              <span>
+                {tCart('summary')}{' '}
+                <span className="checkout-peek-count">
+                  {tCart('itemCount', { count: cart.itemCount })}
+                </span>
+              </span>
+              <strong>{formatPrice(cart.total)}</strong>
+              <ChevronIcon />
+            </summary>
+            {summary}
+          </details>
+        ) : null}
 
         <div className="checkout-layout">
           <div className="checkout-main">
@@ -477,20 +546,22 @@ export default function CheckoutPage() {
                   </label>
                 ) : null}
 
-                <label>
-                  {t('name')}
-                  <input
-                    type="text"
-                    value={name}
-                    onChange={(event) => setName(event.target.value)}
-                    autoComplete="name"
-                  />
-                </label>
+                <div className="field-row">
+                  <label>
+                    {t('name')}
+                    <input
+                      type="text"
+                      value={name}
+                      onChange={(event) => setName(event.target.value)}
+                      autoComplete="name"
+                    />
+                  </label>
 
-                <label>
-                  {t('country')}
-                  <CountrySelect locale={locale} value={country} onChange={setCountry} />
-                </label>
+                  <label>
+                    {t('country')}
+                    <CountrySelect locale={locale} value={country} onChange={setCountry} />
+                  </label>
+                </div>
 
                 <label className="check">
                   <input
@@ -541,7 +612,34 @@ export default function CheckoutPage() {
                   <ArrowIcon size={18} />
                 </button>
               </form>
-            ) : stage.kind === 'card' ? (
+            ) : null}
+
+            {/* Step one, closed: who the licence goes to, and the way back. */}
+            {stage.kind !== 'details' ? (
+              <section className="panel checkout-done" aria-labelledby="checkout-done-title">
+                <span className="checkout-step-mark" aria-hidden="true">
+                  <CheckIcon size={14} />
+                </span>
+                <div>
+                  <h2 id="checkout-done-title">{t('customerDetails')}</h2>
+                  <p dir="ltr">{email}</p>
+                </div>
+                {/* Not beside the card form: leaving it mid-confirmation would drop a
+                    payment in flight. That form has its own way back. */}
+                {stage.kind === 'pay' ? (
+                  <button
+                    type="button"
+                    className="btn btn-text"
+                    disabled={busy}
+                    onClick={() => setStage({ kind: 'details' })}
+                  >
+                    {t('editDetails')}
+                  </button>
+                ) : null}
+              </section>
+            ) : null}
+
+            {stage.kind === 'card' ? (
               <div className="checkout-form panel">
                 <h2>{t('payByCard')}</h2>
                 <p className="notice">
@@ -565,7 +663,7 @@ export default function CheckoutPage() {
                   onBack={() => setStage({ kind: 'pay', checkout: stage.checkout })}
                 />
               </div>
-            ) : (
+            ) : stage.kind === 'pay' ? (
               <div className="checkout-form panel">
                 <h2>{t('paymentMethod')}</h2>
                 <p className="notice">
@@ -726,70 +824,13 @@ export default function CheckoutPage() {
                     refunds: (chunks) => <Link href={`${prefix}/refunds`}>{chunks}</Link>,
                   })}
                 </p>
-
-                <button
-                  type="button"
-                  className="btn btn-text"
-                  onClick={() => setStage({ kind: 'details' })}
-                >
-                  {t('editDetails')}
-                </button>
               </div>
-            )}
+            ) : null}
           </div>
 
           <aside className="cart-summary" aria-labelledby="checkout-summary-title">
             <h2 id="checkout-summary-title">{tCart('summary')}</h2>
-            {cart ? (
-              <>
-                <ul className="summary-lines">
-                  {cart.lines.map((line) => (
-                    <li key={line.id}>
-                      <span>
-                        {line.productName} × {line.qty}
-                      </span>
-                      <span>{formatPrice(line.lineTotal)}</span>
-                    </li>
-                  ))}
-                </ul>
-                <dl className="totals">
-                  <div>
-                    <dt>{tc('subtotal')}</dt>
-                    <dd>{formatPrice(cart.subtotal)}</dd>
-                  </div>
-                  {/* The one discount the total carries: the coupon, or the
-                    volume / pair discount that beat it. */}
-                  {cart.automaticDiscount ? (
-                    <div className="totals-discount">
-                      <dt>
-                        {cart.automaticDiscount.kind === 'volume'
-                          ? tOffers('volumeApplied', { percent: cart.automaticDiscount.percent })
-                          : tOffers('pairApplied')}
-                        <DiscountLicence number={cart.automaticDiscount.licenceNumber} />
-                      </dt>
-                      <dd>−{formatPrice(cart.discount)}</dd>
-                    </div>
-                  ) : cart.coupon ? (
-                    <div className="totals-discount">
-                      <dt>{cart.coupon.name}</dt>
-                      <dd>−{formatPrice(cart.discount)}</dd>
-                    </div>
-                  ) : null}
-                  <div className="totals-total">
-                    <dt>{tc('total')}</dt>
-                    <dd>{formatPrice(cart.total)}</dd>
-                  </div>
-                </dl>
-                <Link href={`${prefix}${ROUTES.cart}`} className="btn btn-text summary-edit">
-                  {t('editCart')}
-                </Link>
-
-                <p className="secure-note">
-                  <LockIcon size={20} />
-                  <span>{tCart('reviewNote')}</span>
-                </p>
-              </>
-            ) : null}
+            {summary}
           </aside>
         </div>
       </main>

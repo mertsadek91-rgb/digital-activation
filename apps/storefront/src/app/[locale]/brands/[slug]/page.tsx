@@ -137,7 +137,7 @@ export default async function BrandPage({ params, searchParams }: Props) {
   const lastPage = Math.max(1, Math.ceil(brand.total / brand.perPage));
 
   return (
-    <main className="catalog-page">
+    <main className="catalog-page listing-page">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: graph }} />
 
       <div className={bandArt ? 'page-band has-art' : 'page-band'}>
@@ -198,6 +198,9 @@ export default async function BrandPage({ params, searchParams }: Props) {
             title={tk('brands')}
             hrefFor={ROUTES.brand}
           />
+        </div>
+
+        <div className="listing-layout">
           {brand.facets ? (
             <ListingFilterPanel
               facets={brand.facets}
@@ -206,43 +209,46 @@ export default async function BrandPage({ params, searchParams }: Props) {
               total={brand.total}
             />
           ) : null}
+
+          <div className="store-bar">
+            <p className="result-count" role="status">
+              {tk('productCount', { count: brand.total })}
+            </p>
+            {/* A brand's default order is the store's: sales first. */}
+            <ListingSorts state={state} path={listPath} positionLabel={ts('sortPosition')} />
+          </div>
+
+          <ListingChips facets={brand.facets} state={state} path={listPath} />
+
+          <div className="listing-results">
+            {brand.products.length === 0 ? (
+              isFiltered(state.filters) ? (
+                <ListingNoResults state={state} path={listPath} />
+              ) : (
+                <p className="empty">{t('empty')}</p>
+              )
+            ) : (
+              <div className="grid">
+                {brand.products.map((card, index) => (
+                  <ProductCard key={card.slug} card={card} locale={locale} priority={index < 2} />
+                ))}
+              </div>
+            )}
+
+            <Pagination
+              page={page}
+              lastPage={lastPage}
+              hrefFor={(n) => listingHref(listPath, state, { page: n })}
+            />
+          </div>
         </div>
 
+        {/* What the page says about itself, after the products it says it about. */}
         {brand.intro.length > 0 ? (
-          <div className="prose">
+          <div className="prose listing-about">
             <Blocks blocks={brand.intro} />
           </div>
         ) : null}
-
-        <div className="store-bar">
-          <p className="result-count" role="status">
-            {tk('productCount', { count: brand.total })}
-          </p>
-          {/* A brand's default order is the store's: sales first. */}
-          <ListingSorts state={state} path={listPath} positionLabel={ts('sortPosition')} />
-        </div>
-
-        <ListingChips facets={brand.facets} state={state} path={listPath} />
-
-        {brand.products.length === 0 ? (
-          isFiltered(state.filters) ? (
-            <ListingNoResults state={state} path={listPath} />
-          ) : (
-            <p className="empty">{t('empty')}</p>
-          )
-        ) : (
-          <div className="grid">
-            {brand.products.map((card, index) => (
-              <ProductCard key={card.slug} card={card} locale={locale} priority={index < 2} />
-            ))}
-          </div>
-        )}
-
-        <Pagination
-          page={page}
-          lastPage={lastPage}
-          hrefFor={(n) => listingHref(listPath, state, { page: n })}
-        />
       </div>
     </main>
   );

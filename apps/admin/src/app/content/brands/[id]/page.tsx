@@ -76,7 +76,7 @@ export default function ContentBrandEditor() {
     return (
       <Nav me={me} current="contentBrands">
         <Link href="/content/brands" className="back-link">
-          ← {t('backToBrands')}
+          {t('backToBrands')}
         </Link>
         <p className="error">{t('notFound')}</p>
       </Nav>
@@ -125,7 +125,7 @@ export default function ContentBrandEditor() {
     <Nav me={me} current="contentBrands">
       <header className="edit-head">
         <Link href="/content/brands" className="back-link">
-          ← {t('backToBrands')}
+          {t('backToBrands')}
         </Link>
         <div className="edit-title">
           <h1>{brand ? brand.ar.name || brand.name : id}</h1>

@@ -217,18 +217,28 @@
       "current_task": null,
       "assignments": [],
       "supporting": [
-        "TASK-0153"
+        "TASK-0153",
+        "TASK-0154",
+        "TASK-0155",
+        "TASK-0156",
+        "TASK-0157",
+        "TASK-0158"
       ],
       "reviews": [
         "TASK-0151",
         "TASK-0152",
-        "TASK-0153"
+        "TASK-0153",
+        "TASK-0154",
+        "TASK-0155",
+        "TASK-0156",
+        "TASK-0157",
+        "TASK-0158"
       ],
-      "reviews_recorded": 33,
+      "reviews_recorded": 43,
       "opportunities": [],
-      "workload": 2,
+      "workload": 7,
       "blockers": [],
-      "last_activity": "2026-12-26T08:30:39Z"
+      "last_activity": "2027-01-02T18:16:10Z"
     },
     {
       "id": "rtl-localization-specialist",
@@ -320,7 +330,12 @@
       "current_task": "TASK-0152",
       "assignments": [
         "TASK-0152",
-        "TASK-0153"
+        "TASK-0153",
+        "TASK-0154",
+        "TASK-0155",
+        "TASK-0156",
+        "TASK-0157",
+        "TASK-0158"
       ],
       "supporting": [
         "TASK-0129",
@@ -329,9 +344,9 @@
       "reviews": [],
       "reviews_recorded": 0,
       "opportunities": [],
-      "workload": 3,
+      "workload": 8,
       "blockers": [],
-      "last_activity": "2026-12-26T08:42:15Z"
+      "last_activity": "2027-01-02T18:15:42Z"
     },
     {
       "id": "backend-architect",

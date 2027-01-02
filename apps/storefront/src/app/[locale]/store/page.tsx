@@ -114,7 +114,7 @@ export default async function StorePage({ params, searchParams }: Props) {
   ]);
 
   return (
-    <main className="catalog-page">
+    <main className="catalog-page listing-page">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: graph }} />
 
       <div className="page-band">
@@ -136,6 +136,9 @@ export default async function StorePage({ params, searchParams }: Props) {
         {/* The shelves as chips, the filters at the end of the same row. */}
         <div className="listing-bar">
           <CategoryRail categories={store.collections} locale={locale} title={tk('categories')} />
+        </div>
+
+        <div className="listing-layout">
           {store.facets ? (
             <ListingFilterPanel
               facets={store.facets}
@@ -144,38 +147,40 @@ export default async function StorePage({ params, searchParams }: Props) {
               total={store.total}
             />
           ) : null}
+
+          <div className="store-bar">
+            <p className="result-count" role="status">
+              {tk('productCount', { count: store.total })}
+            </p>
+            <ListingSorts state={state} path={path} positionLabel={t('sortPosition')} />
+          </div>
+
+          <ListingChips facets={store.facets} state={state} path={path} />
+
+          <div className="listing-results">
+            {store.products.length === 0 ? (
+              filtered ? (
+                <ListingNoResults state={state} path={path} />
+              ) : (
+                <p className="empty">{t('empty')}</p>
+              )
+            ) : (
+              <MotionFadeIn>
+                <div className="grid">
+                  {store.products.map((card, index) => (
+                    <ProductCard key={card.slug} card={card} locale={locale} priority={index < 2} />
+                  ))}
+                </div>
+              </MotionFadeIn>
+            )}
+
+            <Pagination
+              page={page}
+              lastPage={lastPage}
+              hrefFor={(n) => listingHref(path, state, { page: n })}
+            />
+          </div>
         </div>
-
-        <div className="store-bar">
-          <p className="result-count" role="status">
-            {tk('productCount', { count: store.total })}
-          </p>
-          <ListingSorts state={state} path={path} positionLabel={t('sortPosition')} />
-        </div>
-
-        <ListingChips facets={store.facets} state={state} path={path} />
-
-        {store.products.length === 0 ? (
-          filtered ? (
-            <ListingNoResults state={state} path={path} />
-          ) : (
-            <p className="empty">{t('empty')}</p>
-          )
-        ) : (
-          <MotionFadeIn>
-            <div className="grid">
-              {store.products.map((card, index) => (
-                <ProductCard key={card.slug} card={card} locale={locale} priority={index < 2} />
-              ))}
-            </div>
-          </MotionFadeIn>
-        )}
-
-        <Pagination
-          page={page}
-          lastPage={lastPage}
-          hrefFor={(n) => listingHref(path, state, { page: n })}
-        />
       </div>
     </main>
   );

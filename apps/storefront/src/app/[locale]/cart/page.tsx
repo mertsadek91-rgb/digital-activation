@@ -9,6 +9,7 @@ import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { ClientBreadcrumbs } from '../../../components/breadcrumbs-client';
+import { CheckoutSteps } from '../../../components/checkout-steps';
 import {
   ArrowIcon,
   CartIcon,
@@ -26,10 +27,10 @@ import { cartApi, CartError } from '../../../lib/cart-client';
 import { formatDelivery, formatFulfillment, formatPrice, variantLabel } from '../../../lib/format';
 
 /**
- * The cart, after the kit's cart page (TASK-0105): the page band with the
- * breadcrumb, one card per line with the stepper and the bin, the discount
- * code under the lines, and the order summary as a card at the side with
- * the total in brand and the lock note under the button.
+ * The cart, after the Stitch cart design (TASK-0155): the page band with the
+ * three steps, one card holding every line with its stepper and bin, the
+ * discount code on one row under it, what goes well with it below, and the
+ * order summary as a card at the side that stays in view.
  *
  * A client page, because the cart is identified by an httpOnly cookie the API
  * holds and is different for every visitor — there is nothing here to cache or
@@ -157,9 +158,15 @@ export default function CartPage() {
             { name: t('title'), href: `${prefix}${ROUTES.cart}` },
           ]}
         />
-        <header className="page-head">
-          <h1>{t('title')}</h1>
-        </header>
+        <div className="band-row">
+          <header className="page-head cart-head">
+            <h1>{t('title')}</h1>
+            {cart && cart.itemCount > 0 ? (
+              <p className="cart-head-count">{t('itemCount', { count: cart.itemCount })}</p>
+            ) : null}
+          </header>
+          {cart && cart.lines.length > 0 ? <CheckoutSteps current="cart" prefix={prefix} /> : null}
+        </div>
       </div>
     </div>
   );
@@ -321,19 +328,19 @@ export default function CartPage() {
                   autoComplete="off"
                   aria-invalid={cart.couponError ? true : undefined}
                 />
+                <button
+                  type="submit"
+                  className="btn btn-outline"
+                  disabled={busy === 'coupon' || !code}
+                >
+                  {t('applyCoupon')}
+                </button>
                 {cart.couponError ? (
                   <p className="alert alert-error" role="alert">
                     <WarningIcon size={20} />
                     <span>{cart.couponError}</span>
                   </p>
                 ) : null}
-                <button
-                  type="submit"
-                  className="btn btn-outline btn-wide"
-                  disabled={busy === 'coupon' || !code}
-                >
-                  {t('applyCoupon')}
-                </button>
               </form>
             )}
           </div>
@@ -401,20 +408,22 @@ export default function CartPage() {
               <span>{t('reviewNote')}</span>
             </p>
           </aside>
-        </div>
 
-        <CartSuggestions
-          slugs={cart.lines.map((line) => line.productSlug)}
-          locale={locale}
-          currency={cart.currency}
-          unlockPercent={
-            cart.volume?.next && cart.volume.next.itemsToGo === 1 ? cart.volume.next.percent : null
-          }
-          onAdded={(next) => {
-            setCart(next);
-            router.refresh();
-          }}
-        />
+          <CartSuggestions
+            slugs={cart.lines.map((line) => line.productSlug)}
+            locale={locale}
+            currency={cart.currency}
+            unlockPercent={
+              cart.volume?.next && cart.volume.next.itemsToGo === 1
+                ? cart.volume.next.percent
+                : null
+            }
+            onAdded={(next) => {
+              setCart(next);
+              router.refresh();
+            }}
+          />
+        </div>
 
         {/* Fixed above the phone's bottom bar (owner, 2026-10-07; TASK-0125):
             the total the checkout will charge, then more offers or straight
@@ -563,7 +572,7 @@ function Line({
     >
       <div className="cart-line-media">
         {line.image ? (
-          <Image src={line.image.url} alt={line.image.alt} fill sizes="64px" />
+          <Image src={line.image.url} alt={line.image.alt} fill sizes="72px" />
         ) : (
           <span className="iconbox" aria-hidden="true">
             <FileIcon size={22} />

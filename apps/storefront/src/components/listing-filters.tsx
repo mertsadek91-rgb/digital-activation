@@ -19,6 +19,7 @@ import {
 } from '../lib/listing';
 
 import { FilterDrawer } from './filter-drawer';
+import { SortMenu } from './sort-menu';
 
 /**
  * The catalogue's filters, sort and active-filter chips, shared by the store,
@@ -198,40 +199,44 @@ export async function ListingFilterPanel({
   if (groups.length === 0) return null;
 
   return (
-    <FilterDrawer
-      id="filters"
-      buttonLabel={t('button', { count: filterCount(f) })}
-      title={t('title')}
-      closeLabel={t('close')}
-    >
-      {/* `scroll={false}`: ticking a box on the sidebar should not throw the
-          shopper back to the top of the page they are looking at. */}
-      {/* Keyed by the URL: the boxes are uncontrolled (`defaultChecked`), so
-          after a chip or "clear all" navigates, a remount is what makes the
-          ticks match the page rather than the last thing clicked. */}
-      <Form key={listingHref(path, state)} action={path} scroll={false} className="filter-form">
-        {state.sort !== 'position' ? <input type="hidden" name="sort" value={state.sort} /> : null}
-        {groups.map((group) => (
-          <fieldset key={group.key} className="filter-group">
-            <legend>{group.legend}</legend>
-            {group.body}
-          </fieldset>
-        ))}
-        <div className="filter-actions">
-          <button type="submit" className="btn btn-primary">
-            {t('apply')}
-          </button>
-          {/* The kit's reset: always there, a link to the unfiltered list. */}
-          <Link
-            href={listingHref(path, state, { filters: NO_FILTERS })}
-            className="btn btn-outline"
-            aria-disabled={isFiltered(f) ? undefined : 'true'}
-          >
-            {t('clearAll')}
-          </Link>
-        </div>
-      </Form>
-    </FilterDrawer>
+    <div className="listing-side">
+      <FilterDrawer
+        id="filters"
+        buttonLabel={t('button', { count: filterCount(f) })}
+        title={t('title')}
+        closeLabel={t('close')}
+      >
+        {/* `scroll={false}`: ticking a box on the sidebar should not throw the
+            shopper back to the top of the page they are looking at. */}
+        {/* Keyed by the URL: the boxes are uncontrolled (`defaultChecked`), so
+            after a chip or "clear all" navigates, a remount is what makes the
+            ticks match the page rather than the last thing clicked. */}
+        <Form key={listingHref(path, state)} action={path} scroll={false} className="filter-form">
+          {state.sort !== 'position' ? (
+            <input type="hidden" name="sort" value={state.sort} />
+          ) : null}
+          {groups.map((group) => (
+            <fieldset key={group.key} className="filter-group">
+              <legend>{group.legend}</legend>
+              {group.body}
+            </fieldset>
+          ))}
+          <div className="filter-actions">
+            <button type="submit" className="btn btn-primary">
+              {t('apply')}
+            </button>
+            {/* The kit's reset: always there, a link to the unfiltered list. */}
+            <Link
+              href={listingHref(path, state, { filters: NO_FILTERS })}
+              className="btn btn-outline"
+              aria-disabled={isFiltered(f) ? undefined : 'true'}
+            >
+              {t('clearAll')}
+            </Link>
+          </div>
+        </Form>
+      </FilterDrawer>
+    </div>
   );
 }
 
@@ -312,7 +317,9 @@ export async function ListingChips({
 
 /**
  * The sort links. Links, not a `<select>`: each order is a real URL and needs
- * no JavaScript. The filters ride along, the page goes back to 1.
+ * no JavaScript. The filters ride along, the page goes back to 1. A row on a
+ * wide screen, a menu beside the filter button below it; the stylesheet shows
+ * one of the two.
  */
 export async function ListingSorts({
   state,
@@ -334,19 +341,26 @@ export async function ListingSorts({
     'price-desc': t('sortPriceDesc'),
   };
 
+  const links = LISTING_SORTS.map((option) => (
+    <Link
+      key={option}
+      href={listingHref(path, state, { sort: option })}
+      className={option === state.sort ? 'is-active' : undefined}
+      aria-current={option === state.sort ? 'true' : undefined}
+    >
+      {labels[option]}
+    </Link>
+  ));
+
   return (
-    <nav className="sorts" aria-label={tk('sort')}>
-      {LISTING_SORTS.map((option) => (
-        <Link
-          key={option}
-          href={listingHref(path, state, { sort: option })}
-          className={option === state.sort ? 'is-active' : undefined}
-          aria-current={option === state.sort ? 'true' : undefined}
-        >
-          {labels[option]}
-        </Link>
-      ))}
-    </nav>
+    <>
+      <nav className="sorts" aria-label={tk('sort')}>
+        {links}
+      </nav>
+      <SortMenu label={tk('sort')} current={labels[state.sort]}>
+        {links}
+      </SortMenu>
+    </>
   );
 }
 
@@ -358,7 +372,9 @@ export async function ListingNoResults({ state, path }: { state: ListingState; p
       <p>
         <strong>{t('noResults')}</strong> {t('noResultsHint')}
       </p>
-      <Link href={listingHref(path, state, { filters: NO_FILTERS })}>{t('clearAll')}</Link>
+      <Link href={listingHref(path, state, { filters: NO_FILTERS })} className="btn btn-outline">
+        {t('clearAll')}
+      </Link>
     </div>
   );
 }

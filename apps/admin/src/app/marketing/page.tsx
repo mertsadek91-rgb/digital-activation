@@ -119,6 +119,7 @@ export default function MarketingPage() {
                   {switchable ? (
                     <button
                       type="button"
+                      className="ghost"
                       disabled={busy === feature}
                       onClick={() => void toggle(feature)}
                     >

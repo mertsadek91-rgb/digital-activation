@@ -152,10 +152,10 @@
 
 /* Volume tiers. */
 .volume-progress {
-  margin-block-end: var(--spacing-2);
-  padding: var(--spacing-2);
-  border-radius: var(--radius-md);
-  background: var(--color-accent-soft);
+  margin-block-end: var(--spacing-1);
+  padding: 12px 16px;
+  border-radius: var(--radius-sm);
+  background: var(--color-brand-soft);
 }
 
 .volume-progress p {
@@ -166,7 +166,20 @@
 .volume-progress progress {
   inline-size: 100%;
   block-size: 8px;
-  accent-color: var(--color-accent);
+  border: 0;
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+  appearance: none;
+  background: var(--color-bg);
+}
+.volume-progress progress::-webkit-progress-bar {
+  background: var(--color-bg);
+}
+.volume-progress progress::-webkit-progress-value {
+  background: var(--color-brand);
+}
+.volume-progress progress::-moz-progress-bar {
+  background: var(--color-brand);
 }
 
 .volume-progress.is-top {

@@ -99,7 +99,7 @@ export default function ContentPageEditor() {
     return (
       <Nav me={me} current="contentPages">
         <Link href="/content/pages" className="back-link">
-          ← {t('backToPages')}
+          {t('backToPages')}
         </Link>
         <p className="error">{t('notFound')}</p>
       </Nav>
@@ -184,7 +184,7 @@ export default function ContentPageEditor() {
     <Nav me={me} current="contentPages">
       <header className="edit-head">
         <Link href="/content/pages" className="back-link">
-          ← {t('backToPages')}
+          {t('backToPages')}
         </Link>
         <div className="edit-title">
           <h1>{page ? page.ar.title || page.en.title : slug}</h1>
