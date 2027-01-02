@@ -42,40 +42,65 @@
 
 .dash-kpis {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
-  gap: var(--space-4);
-  margin-block: 0 var(--space-4);
+  grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr));
+  gap: var(--space-3);
+  margin-block: 0 var(--space-3);
 }
+/* The label and its mark share the first line; the money has the next one. */
 .dash-figure {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: var(--space-5);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-content: start;
+  align-items: center;
+  gap: 4px 8px;
+  padding: var(--space-4);
   background: var(--color-card);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-card);
 }
-.dash-figure-top {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 8px;
-  margin-block-end: 4px;
+.dash-figure > * {
+  grid-column: 1 / -1;
+}
+.dash-figure > .dash-figure-top {
+  grid-column: 2;
+  grid-row: 1;
+}
+.dash-figure > .dash-figure-label {
+  grid-column: 1;
+  grid-row: 1;
+}
+@media (max-width: 576px) {
+  .dash-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2);
+  }
+  .dash-figure {
+    padding: var(--space-3);
+  }
+  .dash-figure:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+  .dash-kpis .dash-figure-icon {
+    inline-size: 28px;
+    block-size: 28px;
+  }
+  .dash-kpis .dash-figure-value {
+    font-size: 1.25rem;
+  }
 }
 .dash-figure-icon {
-  inline-size: 40px;
-  block-size: 40px;
+  inline-size: 32px;
+  block-size: 32px;
   border-radius: var(--radius-sm);
   display: grid;
   place-items: center;
   background: var(--color-brand-soft);
-  color: var(--color-brand);
+  color: var(--color-brand-ink);
   flex-shrink: 0;
 }
 .dash-figure-icon svg {
-  inline-size: 20px;
-  block-size: 20px;
+  inline-size: 17px;
+  block-size: 17px;
 }
 .dash-figure-icon.is-info {
   background: var(--color-info-soft);
@@ -105,7 +130,7 @@
 /* Proportional figures, not tabular: display-size numbers standing alone. */
 .dash-figure-value {
   margin: 0;
-  font-size: 1.6rem;
+  font-size: 1.5rem;
   font-weight: 700;
   color: var(--color-ink);
   line-height: 1.2;
@@ -155,7 +180,7 @@
   color: var(--color-ink-muted);
 }
 .dash-gross {
-  margin: 0 0 var(--space-6);
+  margin: 0 0 var(--space-4);
   font-size: var(--text-xs);
 }
 
@@ -258,36 +283,23 @@
 
 /*
  * What is waiting, as rows rather than cards: urgent, due, idle — quantities
- * of work, not verdicts. The severity is on the leading edge as well as in
- * the order, so the first row is not the only one anybody reads.
+ * of work, not verdicts. The severity is in the count's shape as well as in
+ * the order — filled, tinted, outlined — so it reads without the colour.
  */
 .dash-attention-list {
   list-style: none;
   margin: 0;
   padding: 0;
-  display: grid;
-  gap: 8px;
 }
 .dash-attention {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 10px 14px;
-  border: 1px solid var(--color-border);
-  border-inline-start-width: 3px;
-  border-radius: var(--radius-md);
-  background: var(--color-card);
+  padding-block: 10px;
+  border-block-start: 1px solid var(--color-border-soft);
 }
-.dash-attention.is-urgent {
-  border-inline-start-color: var(--color-danger);
-  background: color-mix(in srgb, var(--color-danger-soft) 30%, var(--color-card));
-}
-.dash-attention.is-due {
-  border-inline-start-color: var(--color-warning);
-}
-.dash-attention.is-idle {
-  border-inline-start-color: var(--color-border-strong);
-  background: var(--color-card-alt);
+.dash-attention:first-child {
+  border-block-start: 0;
 }
 .dash-attention-count {
   min-inline-size: 32px;
@@ -295,8 +307,8 @@
   padding-inline: 8px;
   display: grid;
   place-items: center;
+  border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-pill);
-  background: var(--color-card-alt);
   color: var(--color-ink);
   font-size: var(--text-sm);
   font-weight: 700;
@@ -304,12 +316,14 @@
   flex-shrink: 0;
 }
 .dash-attention.is-urgent .dash-attention-count {
-  background: var(--color-danger-ink);
+  background: var(--color-danger);
   color: var(--color-ink-inverse);
+  border-color: transparent;
 }
 .dash-attention.is-due .dash-attention-count {
   background: var(--color-warning-soft);
   color: var(--color-warning-ink);
+  border-color: transparent;
 }
 /* Takes the slack, so every button lands on the same edge. */
 .dash-attention-text {
@@ -318,6 +332,21 @@
   color: var(--color-ink);
 }
 
+/* The month beside what is waiting. One under the other until there is room. */
+.dash-main {
+  display: grid;
+  gap: var(--space-4);
+  margin-block-end: var(--space-4);
+}
+.dash-main > .vault-section {
+  margin: 0;
+  min-inline-size: 0;
+}
+@media (min-width: 1200px) {
+  .dash-main {
+    grid-template-columns: minmax(0, 2fr) minmax(19rem, 1fr);
+  }
+}
 .dash-split {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(22rem, 100%), 1fr));
@@ -403,7 +432,7 @@
   text-overflow: ellipsis;
 }
 .dash-top-sku {
-  font-family: var(--font-mono);
+  font-family: var(--font-latin);
   font-size: var(--text-xs);
   color: var(--color-ink-muted);
 }
@@ -449,7 +478,7 @@
   flex-wrap: wrap;
 }
 .dash-recent-number {
-  font-family: var(--font-mono);
+  font-family: var(--font-latin);
   font-weight: 700;
   font-size: var(--text-sm);
   color: var(--color-ink);
@@ -471,7 +500,7 @@
   color: var(--color-ink-muted);
 }
 .dash-recent-email {
-  font-family: var(--font-mono);
+  font-family: var(--font-latin);
   font-size: var(--text-xs);
   color: var(--color-ink-muted);
   white-space: nowrap;
@@ -509,7 +538,7 @@
 }
 .dash-sub {
   display: block;
-  font-family: var(--font-mono);
+  font-family: var(--font-latin);
   font-size: var(--text-xs);
   color: var(--color-ink-muted);
   overflow-wrap: anywhere;
@@ -564,17 +593,6 @@
   border-color: var(--color-border-strong);
   box-shadow: var(--shadow-card-hover);
 }
-.marketing-card.is-on {
-  border-color: rgba(var(--color-brand-rgb), 0.45);
-  box-shadow:
-    inset 3px 0 0 var(--color-brand),
-    var(--shadow-card);
-}
-[dir='rtl'] .marketing-card.is-on {
-  box-shadow:
-    inset -3px 0 0 var(--color-brand),
-    var(--shadow-card);
-}
 .marketing-card header {
   display: flex;
   align-items: center;
@@ -621,7 +639,7 @@
 /* Loud on purpose. A queue where everything looks the same is a queue where
    the customer who waited longest keeps waiting. */
 .queue-card.is-overdue {
-  border-inline-start: 4px solid var(--color-danger);
+  border-color: color-mix(in srgb, var(--color-danger) 45%, var(--color-border));
   background: color-mix(in srgb, var(--color-danger-soft) 35%, var(--color-bg));
 }
 .queue-card.is-settled {
@@ -637,7 +655,7 @@
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
-  font-family: var(--font-mono);
+  font-family: var(--font-latin);
   font-size: var(--text-sm);
   color: var(--color-ink-muted);
 }
@@ -725,8 +743,12 @@
   color: var(--color-ink);
   min-block-size: 42px;
 }
-.paste-form textarea {
+/* Keys and supplier codes are typed left to right; every other box holds
+   sentences and keeps the page's face. */
+.paste-form textarea[dir='ltr'] {
   font-family: var(--font-mono);
+}
+.paste-form textarea {
   resize: vertical;
 }
 .paste-form small {
@@ -742,7 +764,6 @@
   padding: 12px 14px;
   background: var(--color-bg);
   border-radius: var(--radius-sm);
-  border-inline-start: 3px solid var(--color-border-strong);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   max-inline-size: 80ch;
@@ -932,7 +953,7 @@
   border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-sm);
   background: var(--color-bg);
-  max-inline-size: 13rem;
+  max-inline-size: 9.5rem;
 }
 .kind-picker:disabled {
   opacity: 0.6;
@@ -954,7 +975,6 @@
 }
 .lookup-form input {
   font: inherit;
-  font-family: var(--font-mono);
   padding: 9px 11px;
   border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-sm);
@@ -1258,14 +1278,14 @@
 .launch-verdict {
   margin: 0 0 var(--spacing-2);
   padding: var(--spacing-1) var(--spacing-2);
-  border-inline-start: 3px solid var(--color-danger);
+  border-color: color-mix(in srgb, var(--color-danger) 45%, var(--color-border));
   border-radius: var(--radius-sm);
   background: var(--color-danger-soft);
   color: var(--color-ink);
   font-weight: 500;
 }
 .launch-verdict.is-ready {
-  border-inline-start-color: var(--color-success);
+  border-color: color-mix(in srgb, var(--color-success) 45%, var(--color-border));
   background: var(--color-success-soft);
 }
 
@@ -1287,13 +1307,12 @@
   border-radius: var(--radius-md);
   background: var(--color-surface);
 }
-/* A blocker carries a spine on its leading edge, so the three groups are
-   distinguishable without reading the chip on each row. */
+/* The border takes the group's hue; the chip on each row names it. */
 .launch-row.is-blocker {
-  border-inline-start: 3px solid var(--color-danger);
+  border-color: color-mix(in srgb, var(--color-danger) 45%, var(--color-border));
 }
 .launch-row.is-warning {
-  border-inline-start: 3px solid var(--color-warning);
+  border-color: color-mix(in srgb, var(--color-warning) 45%, var(--color-border));
 }
 .launch-row.is-ready {
   background: var(--color-bg);
@@ -1333,9 +1352,9 @@
   gap: 12px;
   margin-block-end: 16px;
   padding: 14px 16px;
-  border: 1px solid var(--color-accent);
+  border: 1px solid color-mix(in srgb, var(--color-accent) 35%, var(--color-border));
   border-radius: 10px;
-  background: var(--color-accent-soft, #fdf1dc);
+  background: var(--color-accent-soft);
 }
 .bulk-bar p {
   margin: 0;
@@ -1482,7 +1501,7 @@
   margin: 12px 0 0;
   padding: 8px 10px;
   border-radius: 6px;
-  background: var(--color-accent-soft, #fdf1dc);
+  background: var(--color-accent-soft);
 }
 .pay-preview dl {
   margin: 0;
@@ -1526,25 +1545,17 @@
   border-radius: var(--radius-md);
   padding: 16px;
   box-shadow: var(--shadow-sm);
-  transition:
-    transform 0.2s,
-    box-shadow 0.2s;
   flex-direction: column;
   gap: 12px;
 }
-.launch-row:hover {
-  box-shadow: var(--shadow-md);
-  transform: translateY(-2px);
-}
 .launch-row.is-blocker {
-  border-inline-start: 4px solid var(--color-danger);
+  border-color: color-mix(in srgb, var(--color-danger) 45%, var(--color-border));
 }
 .launch-row.is-warning {
-  border-inline-start: 4px solid var(--color-warning);
+  border-color: color-mix(in srgb, var(--color-warning) 45%, var(--color-border));
 }
 .launch-row.is-ready {
-  border-inline-start: 4px solid var(--color-success);
-  opacity: 0.8;
+  border-color: color-mix(in srgb, var(--color-success) 45%, var(--color-border));
 }
 
 /* 2. URL Redirects / Not Found Rows */
@@ -1584,7 +1595,7 @@
   padding: 14px 16px;
   background: var(--color-surface);
   border-radius: var(--radius-md);
-  border-inline-start: 4px solid var(--color-brand);
+  border: 1px solid var(--color-border);
   line-height: 1.6;
   font-size: var(--text-sm);
   color: var(--color-ink);
@@ -1685,7 +1696,7 @@
 }
 
 .item-sku-tag {
-  font-family: var(--font-mono);
+  font-family: var(--font-latin);
   font-size: var(--text-xs);
   background: var(--color-surface);
   padding: 3px 8px;
@@ -1737,7 +1748,7 @@
 }
 
 .mail-template {
-  font-family: var(--font-mono);
+  font-family: var(--font-latin);
   font-weight: 700;
   font-size: var(--text-xs);
   color: var(--color-ink);
@@ -1903,7 +1914,6 @@ tr.drawer td > * {
 }
 
 .paste-form textarea {
-  font-family: var(--font-mono);
   min-height: 140px;
   resize: vertical;
   line-height: 1.5;
@@ -1928,6 +1938,9 @@ tr.drawer td > * {
   box-sizing: border-box;
 }
 
+h1 + .vault-section {
+  margin-block-start: var(--space-4);
+}
 /* Vault Key Entry Form specific styles */
 .vault-section .paste-form textarea {
   min-height: 200px;
@@ -1998,7 +2011,7 @@ tr.drawer td > * {
 }
 
 .orders-table .order-number {
-  font-family: Consolas, Menlo, monospace;
+  font-family: var(--font-latin);
   font-weight: 700;
   white-space: nowrap;
 }
@@ -2042,7 +2055,7 @@ tr.drawer td > * {
   color: var(--color-ink);
 }
 .order-customer span {
-  font-family: var(--font-mono);
+  font-family: var(--font-latin);
   color: var(--color-ink-muted);
   font-size: var(--text-xs);
 }
@@ -2072,7 +2085,7 @@ tr.drawer td > * {
 }
 .order-payment-tag {
   font-size: var(--text-xs);
-  font-family: Consolas, Menlo, monospace;
+  font-family: var(--font-latin);
   color: var(--color-ink-muted);
   overflow-wrap: anywhere;
 }
@@ -2166,6 +2179,17 @@ tr.drawer td > * {
   background: var(--color-surface);
   border-block-end: 1px solid var(--color-border);
 }
+/* On a phone the drawer stays at the visible edge while the table scrolls
+   sideways, and no wider than the screen, like `.markup-editor`. */
+@media (max-width: 48rem) {
+  :is(.queue-drawer, .message-drawer, .review-drawer) > td > * {
+    position: sticky;
+    /* Both edges: a message in the other language carries its own `dir`. */
+    inset-inline: 16px;
+    box-sizing: border-box;
+    max-inline-size: calc(100vw - 66px);
+  }
+}
 /* The row above owns the drawer, so the line between them would be a lie. */
 .queue-row:has(+ .queue-drawer) > td,
 .message-row:has(+ .message-drawer) > td,
@@ -2212,7 +2236,7 @@ tr.drawer td > * {
  * existed, scoped to the orders table; it belongs to the class.
  */
 .order-number {
-  font-family: var(--font-mono);
+  font-family: var(--font-latin);
   font-weight: 700;
   white-space: nowrap;
 }
@@ -2241,7 +2265,7 @@ tr.drawer td > * {
 }
 .line-sku {
   display: block;
-  font-family: var(--font-mono);
+  font-family: var(--font-latin);
   font-size: var(--text-xs);
   color: var(--color-ink-muted);
   overflow-wrap: anywhere;
@@ -2260,7 +2284,7 @@ tr.drawer td > * {
   overflow-wrap: break-word;
 }
 .queue-mail span {
-  font-family: var(--font-mono);
+  font-family: var(--font-latin);
   font-size: var(--text-xs);
   color: var(--color-ink-muted);
 }
@@ -2269,14 +2293,10 @@ tr.drawer td > * {
   font-weight: 600;
   color: var(--color-ink);
 }
-/* The order number beside the address. Physical margins on purpose: the span
-   carries dir="ltr", so a logical `margin-inline-start` would land on its own
-   left — the outer edge of an Arabic cell, not the gap between the two. */
-[dir='rtl'] .queue-mail .meta {
-  margin-right: 10px;
-}
-[dir='ltr'] .queue-mail .meta {
-  margin-left: 10px;
+/* The order number under the address: side by side, the two scrambled when
+   the cell wrapped. */
+.queue-mail .meta {
+  display: block;
 }
 .queue-mail .linky {
   font-size: var(--text-xs);
@@ -2332,7 +2352,7 @@ tr.drawer td > * {
   font-weight: 700;
 }
 .review-drawer .message-body {
-  max-inline-size: 80ch;
+  max-inline-size: min(80ch, calc(100vw - 66px));
 }
 
 /*
@@ -2582,7 +2602,6 @@ a.as-button.ghost:hover {
 }
 .image-item.is-hero {
   border-color: var(--color-brand);
-  box-shadow: inset 3px 0 0 var(--color-brand);
 }
 .image-thumb {
   display: grid;
@@ -2671,7 +2690,6 @@ a.as-button.ghost:hover {
 }
 .variant-card.is-dirty {
   border-color: var(--color-brand);
-  box-shadow: inset 3px 0 0 var(--color-brand);
 }
 .variant-card > header {
   display: flex;
@@ -2683,7 +2701,7 @@ a.as-button.ghost:hover {
   border-block-end: 1px solid var(--color-border);
 }
 .variant-card > header strong {
-  font-family: var(--font-mono);
+  font-family: var(--font-latin);
   font-size: var(--text-sm);
 }
 
@@ -2881,7 +2899,7 @@ a.as-button.ghost:hover {
  */
 .word-count {
   margin: 0;
-  font-family: var(--font-mono);
+  font-family: var(--font-latin);
   font-size: var(--text-sm);
   font-variant-numeric: tabular-nums;
   color: var(--color-ink-muted);
@@ -3124,7 +3142,7 @@ a.as-button.ghost:hover {
   font-size: var(--text-xs);
 }
 .link-discount {
-  font-family: var(--font-mono);
+  font-family: var(--font-latin);
   font-weight: 600;
   color: var(--color-brand);
   white-space: nowrap;
@@ -3182,17 +3200,20 @@ a.as-button.ghost:hover {
   justify-content: center;
   min-block-size: 36px;
   padding-inline: 16px;
+  border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-sm);
-  background: var(--color-brand);
-  color: var(--color-ink-inverse);
-  font-weight: 700;
-  font-size: var(--text-sm);
+  background: transparent;
+  color: var(--color-ink);
+  font-weight: 600;
+  font-size: var(--text-xs);
   text-decoration: none;
   white-space: nowrap;
 }
 .button-link:hover {
-  background: var(--color-brand-hover);
-  color: var(--color-ink-inverse);
+  border-color: var(--color-brand);
+  background: var(--color-brand-soft);
+  color: var(--color-brand-ink);
+  filter: none;
 }
 .name-link {
   color: inherit;
@@ -3394,6 +3415,10 @@ a.as-button.ghost:hover {
   box-shadow: none;
   background: transparent;
 }
+/* Here a textarea holds sentences, not a pasted key. */
+.edit-section .paste-form textarea {
+  font-family: inherit;
+}
 .edit-section .checks {
   margin-block-end: 0;
   box-shadow: none;
@@ -3411,14 +3436,14 @@ a.as-button.ghost:hover {
   gap: 8px;
 }
 .edit-section .checks li.blocker {
-  border-inline-start: 4px solid var(--color-danger);
+  border-color: color-mix(in srgb, var(--color-danger) 45%, var(--color-border));
   background: color-mix(in srgb, var(--color-danger-soft) 30%, var(--color-surface));
 }
 .edit-section .checks li.warning {
-  border-inline-start: 4px solid var(--color-warning);
+  border-color: color-mix(in srgb, var(--color-warning) 45%, var(--color-border));
 }
 .edit-section .checks li.passed {
-  border-inline-start: 4px solid var(--color-success);
+  border-color: color-mix(in srgb, var(--color-success) 45%, var(--color-border));
 }
 .edit-section .checks a.check-key {
   color: var(--color-brand-ink);
@@ -3568,7 +3593,7 @@ a.as-button.ghost:hover {
   align-items: baseline;
   margin: 0 0 var(--spacing-2);
   padding: 12px 14px;
-  border: 1px solid var(--color-accent);
+  border: 1px solid color-mix(in srgb, var(--color-accent) 35%, var(--color-border));
   border-radius: var(--radius-md);
   background: var(--color-accent-soft);
   color: var(--color-ink);
@@ -3739,7 +3764,7 @@ a.as-button.ghost:hover {
   font-size: var(--text-2xl);
 }
 .order-hero__title > span:first-child {
-  font-family: var(--font-mono);
+  font-family: var(--font-latin);
   letter-spacing: -0.01em;
 }
 .order-hero__desc {
@@ -3772,7 +3797,7 @@ a.as-button.ghost:hover {
 }
 .crumbs__current {
   color: var(--color-ink-secondary);
-  font-family: var(--font-mono);
+  font-family: var(--font-latin);
 }
 
 .order-layout {
@@ -3801,6 +3826,7 @@ a.as-button.ghost:hover {
   }
 }
 
+.card > .card__title,
 .card__title {
   margin: 0 0 var(--space-3);
   font-size: var(--text-lg);
@@ -3867,7 +3893,7 @@ a.as-button.ghost:hover {
   font-size: var(--text-lg);
 }
 .profile-card__email {
-  font-family: var(--font-mono);
+  font-family: var(--font-latin);
   font-size: var(--text-xs);
   color: var(--color-ink-muted);
   overflow-wrap: anywhere;
@@ -3947,7 +3973,7 @@ a.as-button.ghost:hover {
   overflow-wrap: anywhere;
 }
 .kv code {
-  font-family: var(--font-mono);
+  font-family: var(--font-latin);
   font-size: var(--text-xs);
 }
 .kv--money dd {
@@ -3982,29 +4008,28 @@ a.as-button.ghost:hover {
   gap: var(--space-4);
   padding: 14px 16px;
   border: 1px solid var(--color-border);
-  border-inline-start-width: 4px;
   border-radius: var(--radius-md);
   background: var(--color-card-alt);
   margin-block-end: var(--space-5);
 }
 .next-step.is-danger {
-  border-inline-start-color: var(--color-danger);
+  border-color: color-mix(in srgb, var(--color-danger) 45%, var(--color-border));
   background: color-mix(in srgb, var(--color-danger-soft) 45%, var(--color-card));
 }
 .next-step.is-warning {
-  border-inline-start-color: var(--color-warning);
+  border-color: color-mix(in srgb, var(--color-warning) 45%, var(--color-border));
   background: color-mix(in srgb, var(--color-warning-soft) 45%, var(--color-card));
 }
 .next-step.is-info {
-  border-inline-start-color: var(--color-info);
+  border-color: color-mix(in srgb, var(--color-info) 45%, var(--color-border));
   background: color-mix(in srgb, var(--color-info-soft) 45%, var(--color-card));
 }
 .next-step.is-success {
-  border-inline-start-color: var(--color-success);
+  border-color: color-mix(in srgb, var(--color-success) 45%, var(--color-border));
   background: color-mix(in srgb, var(--color-success-soft) 45%, var(--color-card));
 }
 .next-step.is-neutral {
-  border-inline-start-color: var(--color-border-strong);
+  border-color: color-mix(in srgb, var(--color-border-strong) 45%, var(--color-border));
 }
 .next-step__label {
   margin: 0 0 2px;
@@ -4203,8 +4228,12 @@ a.as-button.ghost:hover {
   border-color: var(--color-brand);
   box-shadow: 0 0 0 3px rgba(var(--color-brand-rgb), 0.15);
 }
+/* Quiet, but the reason it is off stays readable. */
 .compose-card.is-disabled {
-  opacity: 0.7;
+  background: var(--color-card-alt);
+}
+.compose-card.is-disabled :is(.compose-card__icon, button) {
+  opacity: 0.6;
 }
 .compose-card__icon {
   inline-size: 36px;
@@ -4281,7 +4310,40 @@ a.as-button.ghost:hover {
 }
 
 .export-bar {
+  align-items: center;
   margin-block-end: var(--space-4);
+}
+.export-bar label {
+  flex-direction: row;
+  align-items: center;
+  font-size: var(--text-xs);
+}
+.export-bar input[type='date'] {
+  min-inline-size: 0;
+  min-block-size: 36px;
+  padding-block: 4px;
+}
+.export-bar button {
+  min-block-size: 36px;
+}
+@media (max-width: 576px) {
+  .export-bar {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .export-bar label {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .export-bar input[type='date'],
+  .export-bar button {
+    inline-size: 100%;
+    min-block-size: 44px;
+  }
+  .export-bar button,
+  .export-bar small {
+    grid-column: 1 / -1;
+  }
 }
 
 /* On paper: the record, without the chrome. */
@@ -4517,4 +4579,15 @@ a.as-button.ghost:hover {
 button.danger-solid {
   background: var(--color-danger);
   color: var(--color-text-on-primary);
+}
+
+/* Last, so it outranks the sizes set above: a finger's width on touch. */
+@media (pointer: coarse) {
+  .pager button,
+  .queue-head button,
+  .button-link,
+  .marketing-card :is(button, .button),
+  .edit-nav a {
+    min-block-size: 44px;
+  }
 }

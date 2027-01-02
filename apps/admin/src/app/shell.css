@@ -58,8 +58,8 @@
   inline-size: 32px;
   block-size: 32px;
   border-radius: var(--radius-sm);
-  background: var(--color-brand-gradient);
-  color: #fff;
+  background: var(--color-brand-fill);
+  color: var(--color-text-on-primary);
   display: grid;
   place-items: center;
   font-weight: 700;
@@ -132,16 +132,6 @@
   background: var(--color-brand-soft);
   color: var(--color-brand-ink);
   font-weight: 600;
-}
-/* The spine in the gutter beside the active item. */
-.app-nav__link.is-active::before {
-  content: '';
-  position: absolute;
-  inset-inline-start: -9px;
-  inset-block: 6px;
-  inline-size: 3px;
-  border-radius: 2px;
-  background: var(--color-brand-gradient);
 }
 .app-nav__icon {
   inline-size: 20px;
@@ -293,9 +283,9 @@
   z-index: 1020;
 }
 .app-topbar__title {
-  font-weight: 700;
-  font-size: var(--text-base);
-  color: var(--color-ink);
+  font-weight: 500;
+  font-size: var(--text-sm);
+  color: var(--color-ink-secondary);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -347,6 +337,12 @@
   display: none;
   line-height: 1.2;
   text-align: start;
+}
+.app-user__meta br {
+  display: none;
+}
+.app-user__meta span {
+  display: block;
 }
 .app-user__meta .name {
   font-size: var(--text-xs);
@@ -406,7 +402,7 @@
   font-size: var(--text-sm);
 }
 .menu__head .email {
-  font-family: var(--font-mono);
+  font-family: var(--font-latin);
   font-size: 11px;
   color: var(--color-ink-muted);
   overflow-wrap: anywhere;
@@ -555,7 +551,7 @@
   padding: 8px 14px;
   border-radius: var(--radius-sm);
   background: var(--color-brand);
-  color: #fff;
+  color: var(--color-text-on-primary);
   font-weight: 600;
 }
 .skip-link:focus {

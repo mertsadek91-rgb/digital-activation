@@ -115,7 +115,7 @@ export default async function GoldenWarrantyPage({ params }: Props) {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: graph }} />
 
-      <div className="page-band">
+      <div className="page-band reading-band">
         <div className="shell">
           <Breadcrumbs
             items={[

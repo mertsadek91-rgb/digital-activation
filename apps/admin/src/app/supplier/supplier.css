@@ -422,7 +422,7 @@
   display: grid;
   gap: 12px;
   margin-block: 8px 16px;
-  border-inline-start: 3px solid var(--color-brand, #087f70);
+  border: 1px solid color-mix(in srgb, var(--color-brand) 45%, var(--color-border));
 }
 
 .ai-improve h4 {
@@ -683,4 +683,9 @@
 .ai-batch-notes {
   margin: 0;
   padding-inline-start: 1.25rem;
+}
+
+/* The sheet's Latin name starts on the same edge as the cost under it. */
+[dir='rtl'] .mapping-linked > [dir='ltr'] {
+  text-align: right;
 }

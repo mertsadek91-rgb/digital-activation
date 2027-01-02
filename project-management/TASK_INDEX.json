@@ -4380,6 +4380,257 @@
       "updated_at": "2026-12-26",
       "reaudit": null,
       "file": "tasks/qa/TASK-0153.md"
+    },
+    {
+      "id": "TASK-0154",
+      "title": "Listing pages redesign after Stitch: filters beside the grid on desktop, filter and sort buttons on phones, search box and help on the search page",
+      "type": "feature",
+      "status": "QA",
+      "stage": "ANALYSIS",
+      "priority": "HIGH",
+      "progress": 0,
+      "authority_level": 2,
+      "risk": "MEDIUM",
+      "primary_agent": "frontend-engineer",
+      "responsible_manager": "pm-04",
+      "supporting_agents": [
+        "responsive-design-specialist"
+      ],
+      "required_reviewers": [
+        "responsive-design-specialist"
+      ],
+      "related_change_request": null,
+      "related_issue": null,
+      "related_consensus": null,
+      "related_epic": null,
+      "related_milestone": null,
+      "related_opportunity": null,
+      "dependencies": [],
+      "blocks": [],
+      "affected_modules": [
+        "apps/storefront"
+      ],
+      "affected_pages": [
+        "/store",
+        "/collections/[slug]",
+        "/brands/[slug]",
+        "/search"
+      ],
+      "affected_files": [
+        "apps/storefront/src/app/[locale]/store/page.tsx",
+        "apps/storefront/src/app/[locale]/collections/[slug]/page.tsx",
+        "apps/storefront/src/app/[locale]/brands/[slug]/page.tsx",
+        "apps/storefront/src/app/[locale]/search/page.tsx",
+        "apps/storefront/src/app/listing.css",
+        "apps/storefront/src/components/listing-filters.tsx",
+        "apps/storefront/src/components/filter-drawer.tsx"
+      ],
+      "created_at": "2027-01-02",
+      "updated_at": "2027-01-02",
+      "reaudit": null,
+      "file": "tasks/qa/TASK-0154.md"
+    },
+    {
+      "id": "TASK-0155",
+      "title": "Cart, checkout, payment return and order pages redesign after Stitch",
+      "type": "feature",
+      "status": "QA",
+      "stage": "ANALYSIS",
+      "priority": "HIGH",
+      "progress": 0,
+      "authority_level": 2,
+      "risk": "MEDIUM",
+      "primary_agent": "frontend-engineer",
+      "responsible_manager": "pm-04",
+      "supporting_agents": [
+        "responsive-design-specialist"
+      ],
+      "required_reviewers": [
+        "responsive-design-specialist"
+      ],
+      "related_change_request": null,
+      "related_issue": null,
+      "related_consensus": null,
+      "related_epic": null,
+      "related_milestone": null,
+      "related_opportunity": null,
+      "dependencies": [],
+      "blocks": [],
+      "affected_modules": [
+        "apps/storefront"
+      ],
+      "affected_pages": [
+        "/cart",
+        "/checkout",
+        "/checkout/return/[number]",
+        "/orders/[number]"
+      ],
+      "affected_files": [
+        "apps/storefront/src/app/[locale]/checkout/page.tsx",
+        "apps/storefront/src/app/offers.css",
+        "apps/storefront/src/components/checkout-steps.tsx"
+      ],
+      "created_at": "2027-01-02",
+      "updated_at": "2027-01-02",
+      "reaudit": null,
+      "file": "tasks/qa/TASK-0155.md"
+    },
+    {
+      "id": "TASK-0156",
+      "title": "Customer account pages redesign after Stitch",
+      "type": "feature",
+      "status": "QA",
+      "stage": "ANALYSIS",
+      "priority": "HIGH",
+      "progress": 0,
+      "authority_level": 2,
+      "risk": "MEDIUM",
+      "primary_agent": "frontend-engineer",
+      "responsible_manager": "pm-04",
+      "supporting_agents": [
+        "responsive-design-specialist"
+      ],
+      "required_reviewers": [
+        "responsive-design-specialist"
+      ],
+      "related_change_request": null,
+      "related_issue": null,
+      "related_consensus": null,
+      "related_epic": null,
+      "related_milestone": null,
+      "related_opportunity": null,
+      "dependencies": [],
+      "blocks": [],
+      "affected_modules": [
+        "apps/storefront"
+      ],
+      "affected_pages": [
+        "/account/licenses",
+        "/account/orders",
+        "/account/for-you",
+        "/account/reviews",
+        "/account/referral"
+      ],
+      "affected_files": [
+        "apps/storefront/src/components/account-shell.tsx",
+        "apps/storefront/src/app/[locale]/account/orders/page.tsx",
+        "apps/storefront/src/app/[locale]/orders/[number]/page.tsx",
+        "apps/storefront/src/app/account.css",
+        "apps/storefront/src/app/growth.css"
+      ],
+      "created_at": "2027-01-02",
+      "updated_at": "2027-01-02",
+      "reaudit": null,
+      "file": "tasks/qa/TASK-0156.md"
+    },
+    {
+      "id": "TASK-0157",
+      "title": "Blog, contact, policy, warranty, newsletter, referral and 404 pages redesign after Stitch",
+      "type": "feature",
+      "status": "QA",
+      "stage": "ANALYSIS",
+      "priority": "HIGH",
+      "progress": 0,
+      "authority_level": 2,
+      "risk": "MEDIUM",
+      "primary_agent": "frontend-engineer",
+      "responsible_manager": "pm-04",
+      "supporting_agents": [
+        "responsive-design-specialist"
+      ],
+      "required_reviewers": [
+        "responsive-design-specialist"
+      ],
+      "related_change_request": null,
+      "related_issue": null,
+      "related_consensus": null,
+      "related_epic": null,
+      "related_milestone": null,
+      "related_opportunity": null,
+      "dependencies": [],
+      "blocks": [],
+      "affected_modules": [
+        "apps/storefront"
+      ],
+      "affected_pages": [
+        "/blog",
+        "/blog/[slug]",
+        "/contact",
+        "/golden-warranty",
+        "/privacy",
+        "/newsletter/confirm",
+        "/r/[code]"
+      ],
+      "affected_files": [
+        "apps/storefront/src/app/[locale]/blog/[slug]/page.tsx",
+        "apps/storefront/src/app/[locale]/contact/page.tsx",
+        "apps/storefront/src/app/[locale]/golden-warranty/page.tsx",
+        "apps/storefront/src/app/[locale]/[...slug]/page.tsx",
+        "apps/storefront/src/app/content.css",
+        "apps/storefront/src/app/contact.css",
+        "apps/storefront/src/components/newsletter-token-page.tsx",
+        "apps/storefront/src/components/referral-landing.tsx"
+      ],
+      "created_at": "2027-01-02",
+      "updated_at": "2027-01-02",
+      "reaudit": null,
+      "file": "tasks/qa/TASK-0157.md"
+    },
+    {
+      "id": "TASK-0158",
+      "title": "Admin panel redesign: shared theme, shell, dashboard and every list and editor screen",
+      "type": "feature",
+      "status": "QA",
+      "stage": "ANALYSIS",
+      "priority": "HIGH",
+      "progress": 0,
+      "authority_level": 2,
+      "risk": "MEDIUM",
+      "primary_agent": "frontend-engineer",
+      "responsible_manager": "pm-04",
+      "supporting_agents": [
+        "responsive-design-specialist"
+      ],
+      "required_reviewers": [
+        "responsive-design-specialist"
+      ],
+      "related_change_request": null,
+      "related_issue": null,
+      "related_consensus": null,
+      "related_epic": null,
+      "related_milestone": null,
+      "related_opportunity": null,
+      "dependencies": [],
+      "blocks": [],
+      "affected_modules": [
+        "apps/admin"
+      ],
+      "affected_pages": [
+        "/dashboard",
+        "/orders",
+        "/orders/[number]",
+        "/products",
+        "/products/[slug]",
+        "/queue",
+        "/customers",
+        "/categories",
+        "/supplier",
+        "/marketing",
+        "/login"
+      ],
+      "affected_files": [
+        "apps/admin/src/app/theme.css",
+        "apps/admin/src/app/shell.css",
+        "apps/admin/src/app/components.css",
+        "apps/admin/src/app/dashboard/page.tsx",
+        "apps/admin/src/app/dashboard/figure.tsx",
+        "apps/admin/src/app/dashboard/attention.tsx",
+        "apps/admin/src/app/dashboard/revenue-chart.tsx"
+      ],
+      "created_at": "2027-01-02",
+      "updated_at": "2027-01-02",
+      "reaudit": null,
+      "file": "tasks/qa/TASK-0158.md"
     }
   ]
 }

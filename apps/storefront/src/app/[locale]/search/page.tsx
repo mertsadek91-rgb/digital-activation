@@ -4,11 +4,12 @@ import { Link } from '../../../components/link';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 
 import { Breadcrumbs } from '../../../components/breadcrumbs';
+import { CategoryLogos } from '../../../components/category-logos';
 import { SearchIcon } from '../../../components/icons';
 import { Pagination } from '../../../components/pagination';
 import { ProductCard } from '../../../components/product-card';
 import { isArabic } from '../../../i18n/locale';
-import { searchProducts } from '../../../lib/api';
+import { getCollections, searchProducts } from '../../../lib/api';
 
 /**
  * Search results, after the kit's search page (`04_Inner_Pages/*\/search`
@@ -23,8 +24,9 @@ import { searchProducts } from '../../../lib/api';
  * to support or bookmarked. It is `noindex` all the same: a search-result page
  * in an index is a thin page competing with the product pages it links to.
  *
- * When nothing matches, the page says so with the kit's empty state and then
- * offers the store, because a dead end with no way forward is the same
+ * When nothing matches, or nothing was asked yet, the page offers the
+ * shelves (TASK-0154). When nothing matches it also says so with the kit's
+ * empty state, because a dead end with no way forward is the same
  * mistake the 404 page was built to stop making.
  */
 const PER_PAGE = 24;
@@ -56,6 +58,8 @@ export default async function SearchPage({ params, searchParams }: Props) {
   setRequestLocale(locale);
   const t = await getTranslations('search');
   const tc = await getTranslations('common');
+  const tk = await getTranslations('catalog');
+  const th = await getTranslations('contact');
 
   const ar = isArabic(locale);
   const prefix = ar ? '' : `/${locale}`;
@@ -66,6 +70,13 @@ export default async function SearchPage({ params, searchParams }: Props) {
   const results = q
     ? await searchProducts({ locale, q, page, perPage: PER_PAGE })
     : { q: '', products: [], total: 0, page: 1, perPage: PER_PAGE };
+  const nothingToShow = results !== null && results.total === 0;
+  // Optional here: without the shelves the page still has its two buttons.
+  const shelves = nothingToShow
+    ? ((await getCollections({ locale })) ?? [])
+        .filter((shelf) => shelf.productCount > 0)
+        .slice(0, 8)
+    : [];
 
   const band = (
     <div className="page-band">
@@ -94,7 +105,7 @@ export default async function SearchPage({ params, searchParams }: Props) {
   // visitor their product does not exist when it does.
   if (!results) {
     return (
-      <main className="catalog-page">
+      <main className="catalog-page listing-page">
         {band}
         <div className="shell">
           <p className="notice">{t('unavailable')}</p>
@@ -113,7 +124,7 @@ export default async function SearchPage({ params, searchParams }: Props) {
     `${prefix}${ROUTES.search}?q=${encodeURIComponent(q)}${next > 1 ? `&page=${String(next)}` : ''}`;
 
   return (
-    <main className="catalog-page">
+    <main className="catalog-page listing-page">
       {band}
 
       <div className="shell">
@@ -141,6 +152,27 @@ export default async function SearchPage({ params, searchParams }: Props) {
           </div>
         ) : null}
 
+        {shelves.length > 0 ? (
+          <section className="shelf-tiles" aria-labelledby="shelf-tiles-title">
+            <h2 id="shelf-tiles-title">{tk('categories')}</h2>
+            <ul>
+              {shelves.map((shelf) => (
+                <li key={shelf.slug}>
+                  <Link href={`${prefix}${ROUTES.collection(shelf.slug)}`}>
+                    <CategoryLogos slug={shelf.slug} />
+                    <span className="shelf-text">
+                      <span className="category-name">{shelf.name}</span>
+                      <span className="category-count">
+                        {tk('productCount', { count: shelf.productCount })}
+                      </span>
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
+
         {results.products.length > 0 ? (
           <div className="grid">
             {results.products.map((card, index) => (
@@ -150,6 +182,18 @@ export default async function SearchPage({ params, searchParams }: Props) {
         ) : null}
 
         <Pagination page={page} lastPage={lastPage} hrefFor={href} />
+
+        {results.products.length > 0 ? (
+          <aside className="listing-help">
+            <div>
+              <h2>{th('helpTitle')}</h2>
+              <p>{th('helpBody')}</p>
+            </div>
+            <Link className="btn btn-outline" href={`${prefix}${ROUTES.contact}`}>
+              {t('askUs')}
+            </Link>
+          </aside>
+        ) : null}
       </div>
     </main>
   );

@@ -256,7 +256,7 @@ function OrderRow({ row }: { row: AdminOrderRow }) {
         {stamp(row.placedAt)}
       </td>
       <td className="actions">
-        <Link href={href} className="as-button">
+        <Link href={href} className="as-button ghost">
           {c('details')}
         </Link>
       </td>

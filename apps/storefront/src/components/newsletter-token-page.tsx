@@ -1,5 +1,6 @@
 'use client';
 
+import { CheckIcon, EnvelopeIcon, WarningIcon } from './icons';
 import { Link } from './link';
 import { useParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -40,14 +41,26 @@ export function NewsletterTokenPage({ mode }: { mode: 'confirm' | 'unsubscribe' 
   }[state];
 
   return (
-    <main className="shell">
-      <h1>{t('metaTitle')}</h1>
-      <p className="notice" role={state === 'failed' ? 'alert' : 'status'}>
-        {text}
-      </p>
-      <Link href={`${prefix}/store`} className="btn btn-ghost">
-        {t('theStore')}
-      </Link>
+    <main className="shell notice-page">
+      <div
+        className={`status-hero${state === 'failed' ? ' is-failed' : ''}`}
+        aria-busy={state === 'working' ? true : undefined}
+      >
+        <span className="iconbox status-icon" aria-hidden="true">
+          {state === 'done' ? (
+            <CheckIcon size={32} />
+          ) : state === 'failed' ? (
+            <WarningIcon size={32} />
+          ) : (
+            <EnvelopeIcon size={32} />
+          )}
+        </span>
+        <h1>{t('metaTitle')}</h1>
+        <p role={state === 'failed' ? 'alert' : 'status'}>{text}</p>
+        <Link href={`${prefix}/store`} className="btn btn-outline">
+          {t('theStore')}
+        </Link>
+      </div>
     </main>
   );
 }

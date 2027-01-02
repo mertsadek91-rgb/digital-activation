@@ -135,9 +135,13 @@ textarea:focus-visible,
   font-weight: 600;
   color: var(--color-ink);
 }
+/* A Latin identifier on its own line starts where the Arabic above it starts. */
+[dir='rtl'] :is(.slug, .line-sku, .dash-top-sku, .meta)[dir='ltr'] {
+  text-align: right;
+}
 .slug {
   display: block;
-  font-family: var(--font-mono);
+  font-family: var(--font-latin);
   font-size: var(--text-xs);
   color: var(--color-ink-muted);
 }
@@ -152,7 +156,7 @@ textarea:focus-visible,
   margin-inline-end: 2px;
 }
 .num {
-  font-family: var(--font-mono);
+  font-family: var(--font-latin);
   font-variant-numeric: tabular-nums;
   text-align: start;
   white-space: nowrap;
@@ -199,7 +203,7 @@ a.as-button,
   padding: 0 16px;
   border: 1px solid transparent;
   border-radius: var(--radius-sm);
-  background: var(--color-brand-gradient);
+  background: var(--color-brand-fill);
   color: var(--color-text-on-primary);
   cursor: pointer;
   white-space: nowrap;
@@ -364,9 +368,8 @@ button.chip {
   font-weight: 600;
 }
 .chip-count {
-  font-family: var(--font-mono);
+  font-family: var(--font-latin);
   font-size: var(--text-xs);
-  opacity: 0.85;
 }
 
 /* Two or three chips joined into one control. */
@@ -448,15 +451,67 @@ button.tab {
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-card);
 }
+.store-bar .lookup-form {
+  margin: 0;
+}
 .sorts {
   display: flex;
   align-items: center;
   gap: 2px;
   flex-wrap: wrap;
-  overflow-x: auto;
 }
 .sorts .tab {
   min-block-size: 46px;
+}
+/* On a phone the tabs are one line that slides, and the search has its own. */
+@media (max-width: 767px) {
+  .store-bar {
+    padding-block: var(--space-3);
+  }
+  .store-bar:has(> .sorts) {
+    padding-block-start: 0;
+  }
+  .store-bar .sorts {
+    flex: 1 1 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin-inline: calc(var(--space-4) * -1);
+    padding-inline: var(--space-2);
+    border-block-end: 1px solid var(--color-border);
+    scrollbar-width: none;
+  }
+  .store-bar .lookup-form {
+    flex: 1 1 100%;
+    flex-wrap: nowrap;
+  }
+  .store-bar .lookup-form input[type='search'] {
+    flex: 1;
+    min-inline-size: 0;
+  }
+  .store-bar .lookup-form input[type='search'],
+  .store-bar .lookup-form button {
+    min-block-size: 44px;
+  }
+}
+/* The same bar where the filters are chips: products. */
+.list-bar {
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+.list-bar .search {
+  flex: 1 1 60%;
+  min-block-size: 40px;
+}
+@media (max-width: 767px) {
+  .list-bar {
+    padding: var(--space-3);
+  }
+  .list-bar .search {
+    flex-basis: 100%;
+    min-block-size: 44px;
+  }
 }
 
 /* ---------------------------------------------------------------------- */
@@ -674,32 +729,27 @@ a.pill:hover {
   padding: 12px 14px;
   border-radius: var(--radius-md);
   border: 1px solid transparent;
-  border-inline-start-width: 3px;
   font-size: var(--text-sm);
   line-height: 1.5;
 }
 .error {
   background: var(--color-danger-soft);
   border-color: rgba(var(--color-danger-rgb), 0.25);
-  border-inline-start-color: var(--color-danger);
   color: var(--color-danger-ink);
 }
 .notice {
   background: var(--color-info-soft);
   border-color: rgba(var(--color-info-rgb), 0.25);
-  border-inline-start-color: var(--color-info);
   color: var(--color-ink-body);
 }
 .ok-note {
   background: var(--color-success-soft);
   border-color: rgba(var(--color-success-rgb), 0.25);
-  border-inline-start-color: var(--color-success);
   color: var(--color-success-ink);
 }
 .notice-warn {
   background: var(--color-warning-soft);
   border-color: rgba(var(--color-warning-rgb), 0.3);
-  border-inline-start-color: var(--color-warning);
   color: var(--color-ink-body);
 }
 .meta-warn {
@@ -715,12 +765,19 @@ a.pill:hover {
 /* PAGE HEADER                                                             */
 /* ---------------------------------------------------------------------- */
 
+/* The title, what it is about under it, and whatever acts on the far edge. */
 .queue-head {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  flex-wrap: wrap;
   gap: 4px var(--space-4);
-  margin-block: 0 var(--space-6);
+  margin-block: 0 var(--space-5);
+}
+.queue-head > * {
+  grid-column: 1;
+}
+.queue-head + .lede-sm {
+  margin-block-start: calc(var(--space-4) * -1);
 }
 .queue-head h1 {
   margin: 0;
@@ -728,12 +785,12 @@ a.pill:hover {
 }
 .queue-head .who {
   margin: 0;
+  max-inline-size: 80ch;
 }
 /* A crumb above the title: the marketing screens link back to their index. */
 .queue-head > .meta,
 .queue-head > .signals-back,
 .queue-head > p.who:first-child {
-  flex-basis: 100%;
   margin: 0;
   font-size: var(--text-xs);
   color: var(--color-ink-muted);
@@ -748,15 +805,22 @@ a.pill:hover {
 .queue-head > p.who:first-child a:hover {
   color: var(--color-brand);
 }
-.queue-head > p.who:first-child + h1 + .who {
-  flex-basis: auto;
-}
-/* Whatever acts, on the far edge. */
 .queue-head > button,
 .queue-head > .check,
 .queue-head > .dash-head-actions,
 .queue-head > .actions {
-  margin-inline-start: auto;
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  margin: 0;
+}
+@media (max-width: 576px) {
+  .queue-head > .check,
+  .queue-head > .dash-head-actions,
+  .queue-head > .actions {
+    grid-column: 1 / -1;
+    grid-row: auto;
+    margin-block-start: var(--space-2);
+  }
 }
 .back-link,
 .signals-back a {
@@ -796,6 +860,10 @@ a.pill:hover {
 .card > h2 {
   margin: 0 0 4px;
   font-size: var(--text-lg);
+}
+/* Nothing introduces the content, so the title keeps its own distance. */
+.vault-section > h2:not(:has(+ .lede-sm)) {
+  margin-block-end: var(--space-3);
 }
 .vault-section > h2 + .lede-sm {
   margin-block-end: var(--space-4);
@@ -862,9 +930,6 @@ tbody tr {
 tbody tr:hover:not(.drawer) {
   background-color: var(--color-card-alt);
 }
-tbody tr.is-live {
-  background: color-mix(in srgb, var(--color-brand-soft) 45%, transparent);
-}
 th:last-child,
 td:last-child {
   inline-size: 1%;
@@ -918,17 +983,16 @@ tr.drawer td {
   font-size: var(--text-sm);
   background: var(--color-card);
   border: 1px solid var(--color-border);
-  border-inline-start-width: 3px;
 }
 .checks li.blocker {
-  border-inline-start-color: var(--color-danger);
+  border-color: color-mix(in srgb, var(--color-danger) 45%, var(--color-border));
 }
 .checks li.warning {
-  border-inline-start-color: var(--color-warning);
+  border-color: color-mix(in srgb, var(--color-warning) 45%, var(--color-border));
 }
 .checks li.passed {
   color: var(--color-ink-muted);
-  border-inline-start-color: var(--color-success);
+  border-color: color-mix(in srgb, var(--color-success) 45%, var(--color-border));
 }
 .check-key {
   font-weight: 600;
@@ -942,6 +1006,7 @@ tr.drawer td {
   .btn-sm,
   .icon-btn,
   .chip,
+  button.chip,
   .locale-switch .chip,
   .order-hero__actions button,
   .order-hero__actions .as-button,
@@ -1043,8 +1108,8 @@ tr.drawer td {
   inline-size: 36px;
   block-size: 36px;
   border-radius: var(--radius-sm);
-  background: var(--color-brand-gradient);
-  color: #fff;
+  background: var(--color-brand-fill);
+  color: var(--color-text-on-primary);
   display: grid;
   place-items: center;
   font-weight: 700;

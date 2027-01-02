@@ -148,9 +148,10 @@ export default function DashboardPage() {
 
           <p className="lede-sm dash-gross">{t('grossNote')}</p>
 
-          <RevenueChart points={data.daily} format={format} />
-
-          <Attention rows={data.attention} onGo={(path) => router.push(path)} />
+          <div className="dash-main">
+            <RevenueChart points={data.daily} format={format} />
+            <Attention rows={data.attention} onGo={(path) => router.push(path)} />
+          </div>
 
           <div className="dash-split">
             <section className="vault-section dash-widget">

@@ -188,7 +188,7 @@ export default function ProductsPage() {
         />
       ) : null}
 
-      <nav className="chips">
+      <nav className="chips list-bar">
         {FILTERS.map((entry) => {
           const count = data
             ? entry.key === 'all'
