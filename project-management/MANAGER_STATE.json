@@ -31,7 +31,7 @@
       ],
       "opportunities": [],
       "risks": [],
-      "last_activity": "2026-12-26T07:40:00Z"
+      "last_activity": "2027-01-02T09:01:09Z"
     },
     {
       "id": "pm-01",
@@ -145,14 +145,24 @@
       "active_tasks": [
         "TASK-0021",
         "TASK-0152",
-        "TASK-0153"
+        "TASK-0153",
+        "TASK-0154",
+        "TASK-0155",
+        "TASK-0156",
+        "TASK-0157",
+        "TASK-0158"
       ],
       "owned_tasks": [
         "TASK-0021",
         "TASK-0034",
         "TASK-0041",
         "TASK-0152",
-        "TASK-0153"
+        "TASK-0153",
+        "TASK-0154",
+        "TASK-0155",
+        "TASK-0156",
+        "TASK-0157",
+        "TASK-0158"
       ],
       "reviews": [
         "TASK-0021"

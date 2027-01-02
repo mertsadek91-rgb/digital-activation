@@ -104,7 +104,7 @@ export default function ContentPostEditor() {
     return (
       <Nav me={me} current="contentBlog">
         <Link href="/content/blog" className="back-link">
-          ← {t('backToBlog')}
+          {t('backToBlog')}
         </Link>
         <p className="error">{t('notFound')}</p>
       </Nav>
@@ -188,7 +188,7 @@ export default function ContentPostEditor() {
     <Nav me={me} current="contentBlog">
       <header className="edit-head">
         <Link href="/content/blog" className="back-link">
-          ← {t('backToBlog')}
+          {t('backToBlog')}
         </Link>
         <div className="edit-title">
           <h1>{post ? post.ar.title || post.en.title : slug}</h1>

@@ -19,6 +19,11 @@
 @media (min-width: 64rem) {
   .contact-layout {
     grid-template-columns: minmax(0, 1fr) minmax(0, 560px);
+    grid-template-rows: auto 1fr;
+  }
+  .contact-form-col {
+    grid-column: 2;
+    grid-row: 1 / span 2;
   }
 }
 /* The form follows the reading only where all of it fits under the pinned
@@ -58,8 +63,8 @@
   display: flex;
   align-items: center;
   gap: var(--spacing-1);
-  min-block-size: 72px;
-  padding: 12px 20px;
+  min-block-size: 64px;
+  padding: 8px 16px;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   background: var(--color-bg);
@@ -111,6 +116,7 @@
 /* Shortcuts: the account menu's rows, in two columns where there is room. */
 .shortcut-list {
   gap: 8px;
+  grid-auto-rows: 1fr;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
 }
 .shortcut-list .menuitem {
@@ -143,6 +149,7 @@
 /* Not the account menu's phone chips: these rows wrap and keep their corners. */
 .shortcut-list .menuitem {
   inline-size: 100%;
+  block-size: 100%;
   border-radius: var(--radius-sm);
   white-space: normal;
 }

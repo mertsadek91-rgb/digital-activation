@@ -11,6 +11,20 @@
 
 /* --- one column of text ---------------------------------------------------- */
 
+/* Reading pages (a policy, the warranty, a post): the band and the text share
+   one centred column, so the title sits over the words it names (TASK-0157). */
+.reading-band .shell,
+main.content-page {
+  inline-size: 100%;
+  max-inline-size: calc(820px + 2 * var(--spacing-1));
+  margin-inline: auto;
+}
+/* No padding of its own, so the column itself. */
+.post-page > .post-body {
+  inline-size: 100%;
+  max-inline-size: 820px;
+  margin-inline: auto;
+}
 .content-page {
   display: grid;
   gap: var(--spacing-2);
@@ -265,6 +279,41 @@
   font-family: var(--font-latin);
 }
 
+/* The newest post leads: its picture beside its words, the width of the page. */
+@media (min-width: 64rem) {
+  .blog-index .blog-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .blog-index .article:first-child {
+    grid-column: 1 / -1;
+  }
+  .blog-index .article:first-child > a {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    grid-template-rows: 1fr auto auto auto 1fr;
+    column-gap: var(--spacing-2);
+  }
+  .blog-index .article:first-child > a > * {
+    grid-column: 2;
+  }
+  .blog-index .article:first-child .article-art {
+    grid-column: 1;
+    grid-row: 1 / -1;
+    block-size: 300px;
+  }
+  .blog-index .article:first-child .article-meta {
+    grid-row: 1;
+    align-self: end;
+  }
+  .blog-index .article:first-child .article-more {
+    align-self: start;
+    margin-block-start: var(--spacing-1);
+  }
+  .blog-index .article:first-child .article-title {
+    font-size: var(--text-2xl);
+  }
+}
+
 /* A post: the band carries the title and the meta, the text is one column. */
 .post-meta {
   display: flex;
@@ -289,6 +338,7 @@
 }
 .post-body {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--spacing-2);
 }
 .post-lede {
@@ -317,10 +367,7 @@
   display: grid;
   gap: var(--spacing-2);
   max-inline-size: 760px;
-  padding-block: var(--spacing-4);
-}
-.missing .status-hero {
-  padding-block: 0;
+  padding-block: var(--spacing-3);
 }
 /* The kit's big number: brand, Latin face. */
 .missing-code {
@@ -403,6 +450,20 @@
   color: var(--color-danger);
 }
 
+/* A page with one thing to say, reached from a link in an email or a message. */
+.notice-page {
+  padding-block: var(--spacing-3);
+}
+.notice-page .status-hero {
+  inline-size: 100%;
+  max-inline-size: 640px;
+  margin-inline: auto;
+}
+.notice-page .status-hero h1 {
+  margin: 4px 0 0;
+  font-size: var(--text-2xl);
+}
+
 /* The list markers the base reset removes, back inside the text. */
 .prose ul {
   list-style: disc;
@@ -433,7 +494,7 @@
 .post-hero img {
   inline-size: 100%;
   block-size: auto;
-  max-block-size: 70vh;
+  max-block-size: 480px;
   object-fit: cover;
   border-radius: var(--radius-md, 12px);
 }

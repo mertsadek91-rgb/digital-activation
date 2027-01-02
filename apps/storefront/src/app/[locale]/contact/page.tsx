@@ -111,7 +111,7 @@ export default async function ContactPage({ params }: Props) {
 
   // The kit's `support` page (TASK-0108): the band, then two columns — how
   // to reach a person and the common questions on the start side, the form
-  // as a card on the end side — and the kit's mint support banner under them.
+  // as a card on the end side, and between the two on a phone — and the kit's mint support banner under them.
   // The emoji glyphs are gone: every channel and shortcut has a drawn icon.
   return (
     <>
@@ -190,7 +190,13 @@ export default async function ContactPage({ params }: Props) {
                 </li>
               </ul>
             </section>
+          </div>
 
+          <div className="contact-form-col">
+            <ContactForm locale={locale} />
+          </div>
+
+          <div className="contact-info">
             <section aria-labelledby="contact-shortcuts">
               <h2 id="contact-shortcuts">{t('shortcutsTitle')}</h2>
               <ul className="shortcut-list">
@@ -238,10 +244,6 @@ export default async function ContactPage({ params }: Props) {
                 ))}
               </div>
             </section>
-          </div>
-
-          <div className="contact-form-col">
-            <ContactForm locale={locale} />
           </div>
         </div>
 

@@ -11,6 +11,7 @@ import { Breadcrumbs } from '../../../../components/breadcrumbs';
 import { BandArt } from '../../../../components/band-art';
 import { collectionArt } from '../../../../lib/family-art';
 import { isArabic } from '../../../../i18n/locale';
+import { CategoryLogos } from '../../../../components/category-logos';
 import { CategoryRail } from '../../../../components/category-rail';
 import {
   ListingChips,
@@ -35,7 +36,7 @@ import { notFoundMetadata, pageSuffix, pageTitle, paginatedUrl } from '../../../
  * A shelf, after the kit's category page (`04_Inner_Pages/*\/category`,
  * TASK-0103): the same bones as the store index — title band, chips with the
  * filters at the end, count and sorts, grid, numbered pages — with this
- * shelf's chip filled in and its sub-shelves as a second row of pills.
+ * shelf's chip filled in and its sub-shelves as a row of tiles.
  */
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://digital-activation.com';
 const PER_PAGE = 24;
@@ -144,7 +145,7 @@ export default async function CollectionPage({ params, searchParams }: Props) {
   const lastPage = Math.max(1, Math.ceil(collection.total / collection.perPage));
 
   return (
-    <main className="catalog-page">
+    <main className="catalog-page listing-page">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: graph }} />
 
       <div className={bandArt ? 'page-band has-art' : 'page-band'}>
@@ -175,6 +176,21 @@ export default async function CollectionPage({ params, searchParams }: Props) {
             allHref={`${prefix}${ROUTES.store}`}
             allLabel={tk('all')}
           />
+        </div>
+
+        {collection.children.length > 0 ? (
+          <nav className="subnav" aria-label={tk('subcategories')}>
+            {collection.children.map((child) => (
+              <Link key={child.slug} href={`${prefix}${ROUTES.collection(child.slug)}`}>
+                <CategoryLogos slug={child.slug} />
+                <span className="subnav-name">{child.name}</span>
+                <span className="count">{child.productCount}</span>
+              </Link>
+            ))}
+          </nav>
+        ) : null}
+
+        <div className="listing-layout">
           {collection.facets ? (
             <ListingFilterPanel
               facets={collection.facets}
@@ -183,54 +199,46 @@ export default async function CollectionPage({ params, searchParams }: Props) {
               total={collection.total}
             />
           ) : null}
+
+          <div className="store-bar">
+            <p className="result-count" role="status">
+              {tk('productCount', { count: collection.total })}
+            </p>
+            {/* `position` on a shelf is its own curated order, not sales. */}
+            <ListingSorts state={state} path={listPath} positionLabel={tf('sortFeatured')} />
+          </div>
+
+          <ListingChips facets={collection.facets} state={state} path={listPath} />
+
+          <div className="listing-results">
+            {collection.products.length === 0 ? (
+              isFiltered(state.filters) ? (
+                <ListingNoResults state={state} path={listPath} />
+              ) : (
+                <p className="empty">{t('empty')}</p>
+              )
+            ) : (
+              <div className="grid">
+                {collection.products.map((card, index) => (
+                  <ProductCard key={card.slug} card={card} locale={locale} priority={index < 2} />
+                ))}
+              </div>
+            )}
+
+            <Pagination
+              page={page}
+              lastPage={lastPage}
+              hrefFor={(n) => listingHref(listPath, state, { page: n })}
+            />
+          </div>
         </div>
 
-        {collection.children.length > 0 ? (
-          <nav className="subnav" aria-label={tk('subcategories')}>
-            {collection.children.map((child) => (
-              <Link key={child.slug} href={`${prefix}${ROUTES.collection(child.slug)}`}>
-                {child.name}
-                <span className="count">{child.productCount}</span>
-              </Link>
-            ))}
-          </nav>
-        ) : null}
-
+        {/* What the page says about itself, after the products it says it about. */}
         {collection.body.length > 0 ? (
-          <div className="prose">
+          <div className="prose listing-about">
             <Blocks blocks={collection.body} />
           </div>
         ) : null}
-
-        <div className="store-bar">
-          <p className="result-count" role="status">
-            {tk('productCount', { count: collection.total })}
-          </p>
-          {/* `position` on a shelf is its own curated order, not sales. */}
-          <ListingSorts state={state} path={listPath} positionLabel={tf('sortFeatured')} />
-        </div>
-
-        <ListingChips facets={collection.facets} state={state} path={listPath} />
-
-        {collection.products.length === 0 ? (
-          isFiltered(state.filters) ? (
-            <ListingNoResults state={state} path={listPath} />
-          ) : (
-            <p className="empty">{t('empty')}</p>
-          )
-        ) : (
-          <div className="grid">
-            {collection.products.map((card, index) => (
-              <ProductCard key={card.slug} card={card} locale={locale} priority={index < 2} />
-            ))}
-          </div>
-        )}
-
-        <Pagination
-          page={page}
-          lastPage={lastPage}
-          hrefFor={(n) => listingHref(listPath, state, { page: n })}
-        />
 
         {/* Where to go from the end of one shelf. */}
         <p className="listing-foot">

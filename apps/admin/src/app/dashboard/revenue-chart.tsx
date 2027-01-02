@@ -1,7 +1,7 @@
 'use client';
 
 import type { DashboardPoint } from '@da/contracts';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { useT } from '../../i18n/provider';
 import type { Formatters } from './formatters';
@@ -26,9 +26,27 @@ export function RevenueChart({ points, format }: { points: DashboardPoint[]; for
   const t = useT('dashboard');
   const [hovered, setHovered] = useState<number | null>(null);
   const [tabular, setTabular] = useState(false);
+  /**
+   * The drawing is as wide as its box, in CSS pixels. A fixed viewBox scaled
+   * down with the card, and on a phone the axis came out at five pixels tall.
+   */
+  const boxRef = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState(720);
 
   const values = points.map((point) => Number(point.revenueUsd));
   const total = values.reduce((sum, value) => sum + value, 0);
+  const drawn = total !== 0;
+
+  useEffect(() => {
+    const box = boxRef.current;
+    if (!drawn || !box) return;
+    const observer = new ResizeObserver(([entry]) => {
+      if (entry) setWidth(Math.max(260, Math.round(entry.contentRect.width)));
+    });
+    observer.observe(box);
+    return () => observer.disconnect();
+  }, [drawn]);
+
   /** `noUncheckedIndexedAccess` is on, and an out-of-range day is zero here. */
   const at = (index: number): number => values[index] ?? 0;
   const peakIndex = values.reduce((best, value, index) => (value > at(best) ? index : best), 0);
@@ -39,8 +57,8 @@ export function RevenueChart({ points, format }: { points: DashboardPoint[]; for
   const magnitude = 10 ** Math.floor(Math.log10(rawMax));
   const max = Math.ceil(rawMax / magnitude) * magnitude;
 
-  const W = 720;
-  const H = 240;
+  const W = width;
+  const H = width < 560 ? 220 : 300;
   const PAD = { top: 18, right: 16, bottom: 28, left: 56 };
   const plotW = W - PAD.left - PAD.right;
   const plotH = H - PAD.top - PAD.bottom;
@@ -55,7 +73,11 @@ export function RevenueChart({ points, format }: { points: DashboardPoint[]; for
   const ticks = [0, 0.25, 0.5, 0.75, 1].map((step) => step * max);
   // Five labels across thirty days. Every date is a label nobody can read at
   // this width, and the tooltip carries the exact one anyway.
-  const labelEvery = Math.max(1, Math.ceil(points.length / 5));
+  const labelEvery = Math.max(1, Math.ceil(points.length / (width < 560 ? 4 : 5)));
+  // The last day always has its date, so one that would run into it gives way.
+  const labelled = (index: number): boolean =>
+    index === points.length - 1 ||
+    (index % labelEvery === 0 && points.length - 1 - index >= labelEvery * 0.7);
 
   const active = hovered === null ? null : points[hovered];
 
@@ -85,10 +107,10 @@ export function RevenueChart({ points, format }: { points: DashboardPoint[]; for
         </button>
       </div>
 
-      {total === 0 ? (
+      {!drawn ? (
         <p className="notice">{t('chartEmpty')}</p>
       ) : (
-        <div className="dash-chart" dir="ltr">
+        <div className="dash-chart" dir="ltr" ref={boxRef}>
           <svg
             viewBox={`0 0 ${W} ${H}`}
             className="dash-chart-svg"
@@ -127,7 +149,7 @@ export function RevenueChart({ points, format }: { points: DashboardPoint[]; for
             <polyline points={line} className="dash-line" />
 
             {points.map((point, index) =>
-              index % labelEvery === 0 || index === points.length - 1 ? (
+              labelled(index) ? (
                 <text
                   key={point.date}
                   x={x(index)}

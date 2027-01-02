@@ -57,6 +57,11 @@
 
 - TASK-0152 — Product page: always-visible phone purchase dock and fuller desktop layout (approved Stitch design) (QA, 90%)
 - TASK-0153 — Home page redesign after the owner-approved Stitch design: company logos in the category tiles, offers band, best sellers and new arrivals tabs, one tabbed section per category, mobile bottom bar (QA, 0%)
+- TASK-0154 — Listing pages redesign after Stitch: filters beside the grid on desktop, filter and sort buttons on phones, search box and help on the search page (QA, 0%)
+- TASK-0155 — Cart, checkout, payment return and order pages redesign after Stitch (QA, 0%)
+- TASK-0156 — Customer account pages redesign after Stitch (QA, 0%)
+- TASK-0157 — Blog, contact, policy, warranty, newsletter, referral and 404 pages redesign after Stitch (QA, 0%)
+- TASK-0158 — Admin panel redesign: shared theme, shell, dashboard and every list and editor screen (QA, 0%)
 
 ## Supporting
 

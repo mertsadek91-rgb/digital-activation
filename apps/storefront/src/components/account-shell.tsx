@@ -4,7 +4,7 @@ import { ROUTES } from '@da/contracts/constants';
 import { Link } from './link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 
 import { isArabic } from '../i18n/locale';
 import { accountApi } from '../lib/account-client';
@@ -12,21 +12,21 @@ import { publicMarketing } from '../lib/growth-client';
 
 import { ClientBreadcrumbs } from './breadcrumbs-client';
 import {
-  CartIcon,
   GiftIcon,
   HeadsetIcon,
   HeartIcon,
   KeyIcon,
   LogoutIcon,
+  ReceiptIcon,
   StarIcon,
   UserIcon,
 } from './icons';
 
 /**
- * The customer's area, after the kit's account pages (TASK-0105): the page
+ * The customer's area, after the Stitch account design (TASK-0156): the page
  * band with the breadcrumb, then the menu as a card at the start side and
- * the page's own content beside it. On a phone the menu becomes a row of
- * chips above the content.
+ * the page's own content beside it, with the way to support under it. On a
+ * phone the menu becomes a row of chips above the content.
  *
  * The menu stays short rather than becoming a settings tree, because there is
  * no account to manage here: no password to change, and no saved address,
@@ -55,6 +55,7 @@ export function AccountShell({
 }) {
   const t = useTranslations('account');
   const tc = useTranslations('common');
+  const th = useTranslations('contact');
   const prefix = isArabic(locale) ? '' : `/${locale}`;
 
   return (
@@ -78,7 +79,22 @@ export function AccountShell({
       <main className="shell account-page">
         <div className="account-layout">
           <AccountMenu prefix={prefix} email={email ?? null} />
-          <section className="account-content">{children}</section>
+          <section className="account-content">
+            {children}
+            {/* Somebody to ask, under whatever the page listed. */}
+            <div className="account-help">
+              <span className="iconbox" aria-hidden="true">
+                <HeadsetIcon size={22} />
+              </span>
+              <p>
+                <strong>{t('support')}</strong>
+                <span>{th('helpBody')}</span>
+              </p>
+              <Link href={`${prefix}${ROUTES.contact}`} className="btn btn-outline">
+                {th('breadcrumb')}
+              </Link>
+            </div>
+          </section>
         </div>
       </main>
     </>
@@ -97,9 +113,25 @@ function AccountMenu({ prefix, email }: { prefix: string; email: string | null }
     void publicMarketing().then((value) => setReferrals(value?.referral != null));
   }, []);
 
+  // On a phone the menu is a row that scrolls sideways: the page being read is
+  // brought into it, or the last entries would look as if nothing is current.
+  const menu = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const row = menu.current;
+    const current = row?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!row || !current || row.scrollWidth <= row.clientWidth) return;
+    const box = current.getBoundingClientRect();
+    const view = row.getBoundingClientRect();
+    row.scrollBy({ left: box.left + box.width / 2 - (view.left + view.width / 2) });
+  }, [pathname, email, referrals]);
+
   const entries = [
     { href: `${prefix}${ROUTES.licenses}`, label: t('myLicences'), icon: <KeyIcon size={20} /> },
-    { href: `${prefix}${ROUTES.accountOrders}`, label: t('myOrders'), icon: <CartIcon /> },
+    {
+      href: `${prefix}${ROUTES.accountOrders}`,
+      label: t('myOrders'),
+      icon: <ReceiptIcon size={20} />,
+    },
     { href: `${prefix}${ROUTES.forYou}`, label: t('forYou'), icon: <HeartIcon size={20} /> },
     {
       href: `${prefix}${ROUTES.accountReviews}`,
@@ -127,7 +159,7 @@ function AccountMenu({ prefix, email }: { prefix: string; email: string | null }
         </p>
       ) : null}
 
-      <nav className="account-menu" aria-label={t('menu')}>
+      <nav ref={menu} className="account-menu" aria-label={t('menu')}>
         {entries.map((entry) => (
           <Link
             key={entry.href}
@@ -139,13 +171,9 @@ function AccountMenu({ prefix, email }: { prefix: string; email: string | null }
             <span>{entry.label}</span>
           </Link>
         ))}
-        <Link href={`${prefix}${ROUTES.contact}`} className="menuitem">
-          <HeadsetIcon size={20} />
-          <span>{t('support')}</span>
-        </Link>
         <button
           type="button"
-          className="menuitem"
+          className="menuitem menuitem-out"
           onClick={() => {
             void accountApi.signOut().then(() => router.replace(`${prefix}${ROUTES.account}`));
           }}

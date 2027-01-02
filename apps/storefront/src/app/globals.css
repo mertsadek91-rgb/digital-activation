@@ -2,6 +2,7 @@
 @import '@da/ui/tokens.css';
 @import './header.css';
 @import './catalog.css';
+@import './listing.css';
 @import './home.css';
 @import './cart.css';
 @import './account.css';

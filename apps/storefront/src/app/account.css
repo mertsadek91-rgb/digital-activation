@@ -22,7 +22,7 @@
 }
 @media (min-width: 60rem) {
   .account-layout {
-    grid-template-columns: 240px minmax(0, 1fr);
+    grid-template-columns: 256px minmax(0, 1fr);
   }
 }
 .account-content {
@@ -110,6 +110,28 @@
   background: var(--color-surface);
   color: var(--color-ink);
 }
+/* Signing out is not one of the places to go: apart, and in its own colour. */
+.menuitem-out,
+.menuitem-out svg {
+  color: var(--color-danger);
+}
+.menuitem-out:hover {
+  background: var(--color-danger-soft);
+  color: var(--color-danger-ink);
+}
+@media (min-width: 60rem) {
+  .menuitem-out {
+    position: relative;
+    margin-block-start: 9px;
+  }
+  .menuitem-out::before {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    inset-block-start: -7px;
+    border-block-start: 1px solid var(--color-border);
+  }
+}
 .menuitem[aria-current='page'] {
   background: var(--color-brand-soft);
   color: var(--color-brand-ink);
@@ -146,6 +168,40 @@
   }
 }
 
+/* Support, after whatever the page listed. */
+.account-help {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  margin-block-start: 8px;
+  padding: 16px 20px;
+  border-radius: var(--radius-md);
+  background: var(--color-brand-soft);
+}
+.account-help .iconbox {
+  background: var(--color-bg);
+}
+.account-help p {
+  display: grid;
+  flex: 1 1 14rem;
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-ink-body);
+}
+.account-help strong {
+  font-size: var(--text-base);
+  color: var(--color-brand-ink);
+}
+.account-help .btn {
+  background: var(--color-bg);
+}
+@media (max-width: 40rem) {
+  .account-help .btn {
+    inline-size: 100%;
+  }
+}
+
 /* --- sign in ---------------------------------------------------------------- */
 
 /* The kit's login card: centred, one column, the welcome at the top. */
@@ -162,7 +218,7 @@
 }
 .auth-card h2 {
   margin: 0;
-  font-size: var(--text-3xl);
+  font-size: var(--text-2xl);
 }
 .auth-card .lede {
   margin: 0;
@@ -227,6 +283,11 @@
 .pill-draft {
   background: var(--color-surface-2);
   color: var(--color-ink-muted);
+}
+/* Waiting on the customer: the payment has not arrived. */
+.pill-waiting {
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
 }
 
 /* --- the licences --------------------------------------------------------- */
@@ -393,7 +454,7 @@ a.licence-name:hover {
 
 /* --- the orders ------------------------------------------------------------ */
 
-/* The kit's `orderTable`: a mint header row, one order per row, the total in
+/* The kit's `orderTable`: a quiet header row, one order per row, the total in
    the Latin face at the end. On a phone each row becomes a labelled card. */
 .table-card {
   border: 1px solid var(--color-border);
@@ -408,8 +469,8 @@ a.licence-name:hover {
 }
 .order-table th {
   padding: 16px 20px;
-  background: var(--color-brand-soft);
-  color: var(--color-brand-ink);
+  background: var(--color-surface);
+  color: var(--color-ink-muted);
   font-weight: 700;
   text-align: start;
 }
@@ -424,6 +485,11 @@ a.licence-name:hover {
   font-weight: 700;
   white-space: nowrap;
 }
+/* The column's name is a word, not a figure. */
+.order-table th.is-money,
+.order-table .is-money::before {
+  font-family: var(--font-sans);
+}
 .order-table [dir='ltr'] {
   font-family: var(--font-latin);
 }
@@ -435,13 +501,23 @@ a.licence-name:hover {
 .order-number:hover {
   text-decoration: underline;
 }
+.order-table .order-open {
+  padding-block: 8px;
+  text-align: end;
+  white-space: nowrap;
+}
 .order-items .meta {
   color: var(--color-ink-muted);
 }
 .order-table tr.is-waiting td {
   color: var(--color-ink-muted);
 }
-@media (max-width: 48rem) {
+/* A number and a date are one token each; the licences' names take the wrap. */
+.order-table td[data-label]:not(.order-items) {
+  white-space: nowrap;
+}
+/* Cards until the table has the room beside the account menu. */
+@media (max-width: 74.99rem) {
   .order-table thead {
     position: absolute;
     inline-size: 1px;
@@ -471,11 +547,29 @@ a.licence-name:hover {
     font-size: var(--text-xs);
     color: var(--color-ink-muted);
   }
-  .order-table .order-items {
+  .order-table .order-items,
+  .order-table .order-open {
     grid-column: 1 / -1;
+  }
+  .order-table .order-open .btn {
+    inline-size: 100%;
+    border: 1px solid var(--color-border);
   }
   .order-table .is-money {
     text-align: start;
+  }
+}
+
+@media (min-width: 48.01rem) and (max-width: 74.99rem) {
+  .order-table tr {
+    grid-template-columns: repeat(4, auto);
+    justify-content: space-between;
+  }
+  .order-table .order-items {
+    order: 1;
+  }
+  .order-table .order-open {
+    order: 2;
   }
 }
 
@@ -522,7 +616,15 @@ a.licence-name:hover {
 }
 /* Inside the account column there is room for two tiles, not four. */
 .for-you-grid {
-  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 9rem), 1fr));
+}
+@media (min-width: 48rem) {
+  .for-you-grid {
+    gap: var(--spacing-1);
+    grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  }
 }
 
 /*
@@ -584,6 +686,43 @@ a.licence-name:hover {
   margin: 8px 0 0;
 }
 
+/* A row, not a poster: a small picture beside the name, price and button. */
+.renewal-what .card {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  gap: 0 var(--spacing-1);
+  align-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  transform: none;
+}
+.renewal-what .card-link {
+  display: contents;
+}
+.renewal-what .card-media {
+  grid-row: 1 / span 2;
+  inline-size: 112px;
+  block-size: 112px;
+  aspect-ratio: auto;
+}
+.renewal-what .card-media > :is(.card-instant-tag, .card-warranty-tag, .card-discount-tag),
+.renewal-what :is(.card-brand, .card-desc, .card-badges) {
+  display: none;
+}
+.renewal-what .card-body {
+  padding: 0;
+}
+.renewal-what .card-actions {
+  padding: 8px 0 0;
+}
+@media (min-width: 48rem) {
+  .renewal-what .card-actions {
+    max-inline-size: 16rem;
+  }
+}
+
 /* The reason, under the tile it explains. Without it the grid is an advert. */
 .for-you-tile {
   display: grid;
@@ -602,7 +741,22 @@ a.licence-name:hover {
     grid-template-columns: minmax(0, 1fr);
   }
   .renewal-when {
-    justify-items: start;
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
     text-align: start;
+  }
+  .renewal-what .card {
+    grid-template-columns: 80px minmax(0, 1fr);
+  }
+  .renewal-what .card-media {
+    inline-size: 80px;
+    block-size: 80px;
+  }
+  .renewal-what .card-actions {
+    grid-column: 1 / -1;
+  }
+  .renewal-what .card-media {
+    grid-row: 1;
   }
 }

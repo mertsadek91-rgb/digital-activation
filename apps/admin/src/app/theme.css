@@ -1,6 +1,10 @@
 /*
- * The admin's design tokens — the MediCore admin template (Envato, licence
- * 6EB7W3PXGL), carried onto the token names this panel already uses.
+ * The admin's design tokens — the structure of the MediCore admin template
+ * (Envato, licence 6EB7W3PXGL) in the store's own palette (TASK-0158): the
+ * storefront's teal, its semantic hues, 8px controls and 12px cards, flat
+ * fills and hairline borders. The values repeat `@da/ui` by hand because this
+ * file also needs steps the store does not have (`*-ink` on tints, a dark
+ * theme); change them together.
  *
  * Two vocabularies meet here. The page styles were written against the
  * storefront's names (`--color-bg` is a card, `--color-surface` is the app
@@ -11,50 +15,44 @@
  * is untouched: this file is admin-only and unlayered, which is why it wins
  * over the `@theme` layer below it.
  *
- * Two of the template's greys are darkened. Its muted text (#8A97A0) is 3.3:1
- * on white, under the 4.5:1 that small text needs; the same hue at #66757F
- * clears it on every surface here. The template's own contrast is otherwise
- * kept as it ships.
- *
  * Dark is a real theme, not an inversion: the app background is darkest, the
  * sidebar and topbar one step up, cards one more, the way the template does it.
  */
 
 :root {
   /* --- brand ------------------------------------------------------------ */
-  --color-brand: #0e7c86;
-  --color-brand-hover: #0b6871;
-  --color-brand-active: #095760;
-  --color-brand-soft: #e4f2f3;
-  --color-brand-ink: #0b5c64;
-  --color-brand-rgb: 14, 124, 134;
-  /* The richer two-tone brand, for the few high-visibility surfaces — primary
-     buttons, the sidebar mark, the active-item spine. Flat teal everywhere else. */
-  --color-brand-gradient: linear-gradient(135deg, #129099 0%, #0a5a63 100%);
+  --color-brand: #087f70;
+  --color-brand-hover: #066a5d;
+  --color-brand-active: #04584d;
+  --color-brand-soft: #e9f5f1;
+  --color-brand-ink: #066a5d;
+  --color-brand-rgb: 8, 127, 112;
+  /* The fill of primary buttons and the sidebar mark. Flat, as in the store. */
+  --color-brand-fill: var(--color-brand);
 
-  --color-secondary: #3e5c76;
-  --color-secondary-hover: #33495e;
-  --color-secondary-soft: #eaeef2;
+  --color-secondary: #435d58;
+  --color-secondary-hover: #34504a;
+  --color-secondary-soft: #eef4f1;
 
-  /* Offers and urgency keep the storefront's amber role, in the template's tone. */
-  --color-accent: #c9821a;
-  --color-accent-hover: #a86a12;
-  --color-accent-soft: #fbf0de;
+  /* Offers and urgency: the store's warning hue. No amber (owner, 2026-10-02). */
+  --color-accent: #b54708;
+  --color-accent-hover: #96390a;
+  --color-accent-soft: #fff3e8;
 
   /* --- semantic --------------------------------------------------------- */
-  --color-success: #2e9d6f;
-  --color-success-rgb: 46, 157, 111;
-  --color-success-soft: #e6f5ef;
+  --color-success: #157f50;
+  --color-success-rgb: 21, 127, 80;
+  --color-success-soft: #ecf7f1;
   /* Text on the soft tints. The flat colours are 3:1 there; these clear 4.5:1. */
-  --color-success-ink: #1b6b4a;
-  --color-warning: #b8730f;
-  --color-warning-rgb: 201, 130, 26;
-  --color-warning-soft: #fbf0de;
-  --color-warning-ink: #7a4a05;
-  --color-danger: #c1443c;
-  --color-danger-rgb: 193, 68, 60;
-  --color-danger-soft: #fae7e5;
-  --color-danger-ink: #9a2f28;
+  --color-success-ink: #116a43;
+  --color-warning: #b54708;
+  --color-warning-rgb: 181, 71, 8;
+  --color-warning-soft: #fff3e8;
+  --color-warning-ink: #96390a;
+  --color-danger: #b42318;
+  --color-danger-rgb: 180, 35, 24;
+  --color-danger-soft: #feece9;
+  --color-danger-ink: #9a1f15;
   --color-info: #3b82a6;
   --color-info-rgb: 59, 130, 166;
   --color-info-soft: #e7f1f6;
@@ -63,18 +61,18 @@
   /* --- surfaces: `bg` is a card, `surface` is the app behind it ------------ */
   --color-bg: #ffffff;
   --color-card: #ffffff;
-  --color-card-alt: #f9fafb;
-  --color-surface: #f5f7f8;
-  --color-surface-2: #eef2f4;
-  --color-border: #e3e8ea;
-  --color-border-strong: #cbd3d7;
-  --color-border-soft: #edf1f3;
+  --color-card-alt: #f6f9f8;
+  --color-surface: #f5f8f7;
+  --color-surface-2: #eef4f1;
+  --color-border: #dce5e3;
+  --color-border-strong: #b6c2be;
+  --color-border-soft: #e9efed;
 
   /* --- text ------------------------------------------------------------- */
-  --color-ink: #1b2530;
-  --color-ink-body: #2f3b46;
-  --color-ink-secondary: #55636e;
-  --color-ink-muted: #5f6d77;
+  --color-ink: #17212b;
+  --color-ink-body: #33404c;
+  --color-ink-secondary: #475467;
+  --color-ink-muted: #5b6475;
   --color-ink-inverse: #ffffff;
   --color-text-primary: var(--color-ink);
   --color-text-secondary: var(--color-ink-secondary);
@@ -86,7 +84,14 @@
      face, which Inter does not have. The pair is picked per `lang` below. */
   --font-sans:
     var(--font-tajawal), var(--font-inter), system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-mono: 'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  /* Figures, addresses and order numbers: Inter in both languages, with Tajawal
+     behind it so an Arabic word in the same cell is never drawn in a code face.
+     `'Inter'` by name: the next/font variable carries an Arial fallback that has
+     Arabic glyphs and would take them before Tajawal is asked.
+     The mono face is for what is proof-read character by character: keys,
+     coupon codes, bank details. */
+  --font-latin: 'Inter', var(--font-tajawal), system-ui, 'Segoe UI', sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, Consolas, Menlo, var(--font-tajawal), monospace;
 
   --text-xs: 0.8125rem; /* 13 */
   --text-sm: 0.875rem; /* 14 */
@@ -119,25 +124,25 @@
   --spacing-5: 64px;
 
   /* --- radius & elevation ----------------------------------------------- */
-  --radius-sm: 6px;
+  --radius-sm: 8px;
   --radius-md: 10px;
-  --radius-lg: 14px;
-  --radius-xl: 18px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
   --radius-pill: 999px;
 
   --shadow-xs: 0 1px 2px rgba(20, 30, 35, 0.05);
   --shadow-sm: 0 1px 2px rgba(20, 30, 35, 0.06), 0 1px 1px rgba(20, 30, 35, 0.04);
-  --shadow-card: 0 1px 2px rgba(20, 30, 35, 0.06), 0 1px 1px rgba(20, 30, 35, 0.04);
+  --shadow-card: none;
   --shadow-md: 0 6px 16px rgba(20, 30, 35, 0.1);
   --shadow-popover: 0 6px 16px rgba(20, 30, 35, 0.1);
   --shadow-dropdown: 0 10px 28px rgba(20, 30, 35, 0.14), 0 3px 8px rgba(20, 30, 35, 0.07);
   --shadow-lg: 0 10px 28px rgba(20, 30, 35, 0.14), 0 3px 8px rgba(20, 30, 35, 0.07);
   --shadow-modal: 0 24px 56px rgba(20, 30, 35, 0.22), 0 6px 16px rgba(20, 30, 35, 0.09);
   --shadow-drawer: 0 24px 56px rgba(20, 30, 35, 0.22), 0 6px 16px rgba(20, 30, 35, 0.09);
-  --shadow-card-hover: 0 6px 16px rgba(20, 30, 35, 0.1);
+  --shadow-card-hover: 0 4px 12px rgba(23, 33, 43, 0.07);
 
   /* --- layout ------------------------------------------------------------- */
-  --sidebar-width: 264px;
+  --sidebar-width: 248px;
   --sidebar-width-collapsed: 76px;
   --topbar-height: 64px;
   --container-max: 1440px;
@@ -152,8 +157,7 @@
 }
 
 html[lang='en'] {
-  --font-sans:
-    var(--font-inter), var(--font-tajawal), system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-sans: 'Inter', var(--font-tajawal), system-ui, -apple-system, 'Segoe UI', sans-serif;
 }
 
 /* ==========================================================================
@@ -161,28 +165,28 @@ html[lang='en'] {
    toggle writes, so the first paint is already the right one.
    ========================================================================== */
 [data-theme='dark'] {
-  --color-brand: #35b0b8;
-  --color-brand-hover: #4fc2c9;
-  --color-brand-active: #2c979e;
-  --color-brand-soft: #113238;
-  --color-brand-ink: #7fd4da;
-  --color-brand-rgb: 53, 176, 184;
-  --color-brand-gradient: linear-gradient(135deg, #3dbcc4 0%, #1d7a82 100%);
+  --color-brand: #35b39f;
+  --color-brand-hover: #4dc4b1;
+  --color-brand-active: #2a9a88;
+  --color-brand-soft: #10332c;
+  --color-brand-ink: #7fdac9;
+  --color-brand-rgb: 53, 179, 159;
+  --color-brand-fill: var(--color-brand);
 
-  --color-secondary: #93a6ba;
-  --color-secondary-hover: #a9bacb;
-  --color-secondary-soft: #202b36;
+  --color-secondary: #9db5af;
+  --color-secondary-hover: #b2c7c2;
+  --color-secondary-soft: #1f2d2a;
 
-  --color-accent: #e0a23e;
-  --color-accent-hover: #ecb55c;
-  --color-accent-soft: #34270f;
+  --color-accent: #f0935a;
+  --color-accent-hover: #f6a877;
+  --color-accent-soft: #3a2214;
 
   --color-success: #4fbe8e;
   --color-success-soft: #123227;
   --color-success-ink: #6fd3a6;
-  --color-warning: #e0a23e;
-  --color-warning-soft: #34270f;
-  --color-warning-ink: #f0bd68;
+  --color-warning: #f0935a;
+  --color-warning-soft: #3a2214;
+  --color-warning-ink: #f7b186;
   --color-danger: #e0665c;
   --color-danger-soft: #391a18;
   --color-danger-ink: #f08a82;
@@ -190,25 +194,25 @@ html[lang='en'] {
   --color-info-soft: #12262e;
   --color-info-ink: #8ec3dc;
 
-  --color-bg: #182226;
-  --color-card: #182226;
-  --color-card-alt: #1d282c;
-  --color-surface: #0e1416;
-  --color-surface-2: #1d282c;
-  --color-border: #263238;
-  --color-border-strong: #33424a;
-  --color-border-soft: #202b30;
+  --color-bg: #172220;
+  --color-card: #172220;
+  --color-card-alt: #1c2926;
+  --color-surface: #0d1413;
+  --color-surface-2: #1c2926;
+  --color-border: #263531;
+  --color-border-strong: #3a4c47;
+  --color-border-soft: #1f2d2a;
 
-  --color-ink: #e7edef;
-  --color-ink-body: #c9d3d7;
-  --color-ink-secondary: #a6b3b8;
-  --color-ink-muted: #8d9ca4;
-  --color-ink-inverse: #08191b;
-  --color-text-on-primary: #08191b;
+  --color-ink: #e7efed;
+  --color-ink-body: #c9d5d2;
+  --color-ink-secondary: #a6b6b1;
+  --color-ink-muted: #8fa19c;
+  --color-ink-inverse: #06201b;
+  --color-text-on-primary: #06201b;
 
   --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.3);
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
-  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-card: none;
   --shadow-md: 0 6px 16px rgba(0, 0, 0, 0.35);
   --shadow-popover: 0 6px 16px rgba(0, 0, 0, 0.35);
   --shadow-dropdown: 0 8px 24px rgba(0, 0, 0, 0.45);

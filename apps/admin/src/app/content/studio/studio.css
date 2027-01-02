@@ -48,7 +48,7 @@
 }
 
 .studio-message.is-user {
-  border-inline-start: 3px solid var(--color-brand, #087f70);
+  border: 1px solid color-mix(in srgb, var(--color-brand) 45%, var(--color-border));
 }
 
 .studio-message p {
@@ -112,7 +112,7 @@
 
 .studio-result {
   margin-block-end: 20px;
-  border-inline-start: 3px solid var(--color-brand, #087f70);
+  border: 1px solid color-mix(in srgb, var(--color-brand) 45%, var(--color-border));
 }
 
 @media (max-width: 900px) {

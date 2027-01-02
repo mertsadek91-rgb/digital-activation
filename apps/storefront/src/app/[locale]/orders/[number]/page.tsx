@@ -169,7 +169,7 @@ export default function OrderPage() {
                 ltr: (chunks) => <span dir="ltr">{chunks}</span>,
               })}
             </h1>
-            <span className={`pill ${waiting ? 'pill-draft' : 'pill-published'}`}>
+            <span className={`pill ${waiting ? 'pill-waiting' : 'pill-published'}`}>
               {waiting ? null : <CheckIcon size={14} />}
               {formatOrderStatus(order.status, tf)}
             </span>
