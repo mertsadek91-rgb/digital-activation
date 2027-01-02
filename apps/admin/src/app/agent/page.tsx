@@ -120,9 +120,7 @@ export default function AgentPage() {
         <p className="notice-warn agent-banner">{t('workerOff')}</p>
       ) : null}
       {overview?.aiReady && overview.model ? (
-        <p className="meta agent-model">
-          <span dir="ltr">{t('aiModel', { model: overview.model })}</span>
-        </p>
+        <p className="meta agent-model">{t('aiModel', { model: overview.model })}</p>
       ) : null}
 
       <div className="tabs-bar agent-tabs" role="tablist" aria-label={t('title')}>

@@ -141,6 +141,11 @@
   align-items: flex-start;
 }
 
+/* Long hints must not squeeze the box. */
+.agent-option input {
+  flex: none;
+}
+
 .agent-option span,
 .agent-field {
   display: grid;
